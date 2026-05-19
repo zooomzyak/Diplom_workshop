@@ -709,9 +709,13 @@ function App() {
     className: "topbar-brand"
   }, "\u0414\u0438\u043F\u043B\u043E\u043C\u043D\u0430\u044F \u043C\u0430\u0441\u0442\u0435\u0440\u0441\u043A\u0430\u044F")), /*#__PURE__*/React.createElement("div", {
     className: "layout"
-  }, /*#__PURE__*/React.createElement("h2", {
-    className: "block-title layout-title"
-  }, "\u0412\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0442\u0438\u043F \u0440\u0430\u0431\u043E\u0442\u044B"), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "step-head layout-title active"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "step-num"
+  }, "1"), /*#__PURE__*/React.createElement("span", {
+    className: "step-name"
+  }, "\u0422\u0438\u043F \u0440\u0430\u0431\u043E\u0442\u044B \u0438 \u043E\u0431\u044A\u0451\u043C")), /*#__PURE__*/React.createElement("div", {
     className: "form-col"
   }, /*#__PURE__*/React.createElement("section", {
     className: "block"
@@ -729,11 +733,7 @@ function App() {
       "aria-hidden": "true"
     }, "\u2715"), /*#__PURE__*/React.createElement("span", {
       className: "card-title"
-    }, w.name), /*#__PURE__*/React.createElement("span", {
-      className: "card-price-label"
-    }, "\u0411\u0430\u0437\u043E\u0432\u0430\u044F \u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C"), /*#__PURE__*/React.createElement("span", {
-      className: "card-price"
-    }, formatPrice(w.base), " \u20BD"));
+    }, w.name));
   }), /*#__PURE__*/React.createElement("button", {
     type: "button",
     className: "card card-other" + (showAdd ? " open" : ""),
@@ -1023,15 +1023,19 @@ function App() {
   }, "\u0414\u0430\u043B\u0435\u0435 ", /*#__PURE__*/React.createElement("span", {
     className: "arrow"
   }, "\u2193")))), /*#__PURE__*/React.createElement("div", {
+    className: "step-head" + (step >= 3 ? " active" : " locked")
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "step-num"
+  }, "2"), /*#__PURE__*/React.createElement("span", {
+    className: "step-name"
+  }, "\u0421\u0440\u043E\u043A \u0432\u044B\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u044F")), /*#__PURE__*/React.createElement("div", {
     className: "expand" + (step >= 3 ? " open" : "")
   }, /*#__PURE__*/React.createElement("div", {
     className: "expand-inner"
   }, /*#__PURE__*/React.createElement("section", {
     className: "block",
     ref: deadlineRef
-  }, /*#__PURE__*/React.createElement("h2", {
-    className: "block-title left"
-  }, "\u0421\u0440\u043E\u043A \u0432\u044B\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u044F"), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", {
     className: "panel"
   }, /*#__PURE__*/React.createElement("div", {
     className: "deadline-head"
@@ -1111,15 +1115,19 @@ function App() {
   }, "\u0414\u0430\u043B\u0435\u0435 ", /*#__PURE__*/React.createElement("span", {
     className: "arrow"
   }, "\u2193")))))), /*#__PURE__*/React.createElement("div", {
+    className: "step-head" + (step >= 4 ? " active" : " locked")
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "step-num"
+  }, "3"), /*#__PURE__*/React.createElement("span", {
+    className: "step-name"
+  }, "\u041C\u0435\u0441\u044F\u0446 \u0437\u0430\u043A\u0430\u0437\u0430 \u0438 \u043F\u0440\u043E\u043C\u043E\u043A\u043E\u0434")), /*#__PURE__*/React.createElement("div", {
     className: "expand" + (step >= 4 ? " open" : "")
   }, /*#__PURE__*/React.createElement("div", {
     className: "expand-inner"
   }, /*#__PURE__*/React.createElement("section", {
     className: "block",
     ref: orderRef
-  }, /*#__PURE__*/React.createElement("h2", {
-    className: "block-title left"
-  }, "\u041C\u0435\u0441\u044F\u0446 \u043E\u0444\u043E\u0440\u043C\u043B\u0435\u043D\u0438\u044F \u0437\u0430\u043A\u0430\u0437\u0430"), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", {
     className: "panel"
   }, /*#__PURE__*/React.createElement("div", {
     className: "field",
@@ -1224,15 +1232,19 @@ function App() {
   }, "\u0414\u0430\u043B\u0435\u0435 ", /*#__PURE__*/React.createElement("span", {
     className: "arrow"
   }, "\u2193")))))), /*#__PURE__*/React.createElement("div", {
+    className: "step-head" + (step >= 5 ? " active" : " locked")
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "step-num"
+  }, "4"), /*#__PURE__*/React.createElement("span", {
+    className: "step-name"
+  }, "\u0418\u0442\u043E\u0433\u043E\u0432\u044B\u0439 \u0440\u0430\u0441\u0447\u0451\u0442")), /*#__PURE__*/React.createElement("div", {
     className: "expand" + (step >= 5 ? " open" : "")
   }, /*#__PURE__*/React.createElement("div", {
     className: "expand-inner"
   }, /*#__PURE__*/React.createElement("section", {
     className: "block",
     ref: calcRef
-  }, /*#__PURE__*/React.createElement("h2", {
-    className: "block-title left"
-  }, "\u0420\u0430\u0441\u0447\u0451\u0442"), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", {
     className: "breakdown"
   }, calc.items.map((item, idx) => /*#__PURE__*/React.createElement("div", {
     key: idx,
@@ -1288,12 +1300,14 @@ function App() {
     className: "sidebar-card"
   }, /*#__PURE__*/React.createElement("div", {
     className: "sidebar-label"
-  }, "\u041F\u0440\u0435\u0434\u0432\u0430\u0440\u0438\u0442\u0435\u043B\u044C\u043D\u0430\u044F \u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C"), /*#__PURE__*/React.createElement("div", {
+  }, "\u041F\u0440\u0435\u0434\u0432\u0430\u0440\u0438\u0442\u0435\u043B\u044C\u043D\u0430\u044F \u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C"), step >= 5 ? /*#__PURE__*/React.createElement("div", {
     className: "sidebar-price",
     key: Math.round(calc.finalPrice)
-  }, formatPrice(calc.finalPrice), " \u20BD"), calc.hasItems && calc.complexity > 0 && /*#__PURE__*/React.createElement("div", {
+  }, formatPrice(calc.finalPrice), " \u20BD") : /*#__PURE__*/React.createElement("div", {
+    className: "sidebar-price sidebar-price-pending"
+  }, "\u0440\u0430\u0441\u0447\u0451\u0442 \u043F\u043E\u0441\u043B\u0435 \u0448\u0430\u0433\u0430 4"), step >= 5 && calc.hasItems && calc.complexity > 0 && /*#__PURE__*/React.createElement("div", {
     className: "sidebar-comfort"
-  }, "\u043A\u043E\u043C\u0444\u043E\u0440\u0442\u043D\u043E \u0434\u043B\u044F \u0430\u0432\u0442\u043E\u0440\u043E\u0432 \xB7 ", comfortDays, " ", plural(comfortDays, ['день', 'дня', 'дней'])), calc.items.length > 0 && /*#__PURE__*/React.createElement("div", {
+  }, "\u043A\u043E\u043C\u0444\u043E\u0440\u0442\u043D\u043E \u0434\u043B\u044F \u0430\u0432\u0442\u043E\u0440\u043E\u0432 \xB7 ", comfortDays, " ", plural(comfortDays, ['день', 'дня', 'дней'])), step >= 5 && calc.items.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "sidebar-section"
   }, calc.items.map((item, idx) => /*#__PURE__*/React.createElement("div", {
     key: idx,
@@ -1302,7 +1316,7 @@ function App() {
     className: "label"
   }, item.name), /*#__PURE__*/React.createElement("span", {
     className: "value"
-  }, item.customPrice ? "\u0438\u043D\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043B\u044C\u043D\u043E" : formatPrice(item.price) + " \u20BD")))), (calc.urgency > 0 || calc.seasonDiscount > 0 || calc.promoDiscount > 0) && /*#__PURE__*/React.createElement("div", {
+  }, item.customPrice ? "\u0438\u043D\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043B\u044C\u043D\u043E" : formatPrice(item.price) + " \u20BD")))), step >= 5 && (calc.urgency > 0 || calc.seasonDiscount > 0 || calc.promoDiscount > 0) && /*#__PURE__*/React.createElement("div", {
     className: "sidebar-section"
   }, calc.urgency > 0 && /*#__PURE__*/React.createElement("div", {
     className: "sidebar-row"
@@ -1340,7 +1354,7 @@ function App() {
     rel: "noopener noreferrer"
   }, "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0432 Telegram \u2192"))) : /*#__PURE__*/React.createElement("div", {
     className: "sidebar-cta-placeholder"
-  }, "\u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0442\u0438\u043F \u0440\u0430\u0431\u043E\u0442\u044B"), calc.finalPrice > 10000 && /*#__PURE__*/React.createElement("div", {
+  }, "\u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0442\u0438\u043F \u0440\u0430\u0431\u043E\u0442\u044B"), step >= 5 && calc.finalPrice > 10000 && /*#__PURE__*/React.createElement("div", {
     className: "sidebar-installment"
   }, "\u0412\u043E\u0437\u043C\u043E\u0436\u043D\u0430 \u043E\u043F\u043B\u0430\u0442\u0430 \u0432 \u0440\u0430\u0441\u0441\u0440\u043E\u0447\u043A\u0443")))), /*#__PURE__*/React.createElement("div", {
     className: "modal-backdrop" + (showForm ? " open" : ""),
@@ -1449,7 +1463,7 @@ function App() {
     target: "_blank",
     rel: "noopener noreferrer"
   }, "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0432 Telegram \u2192"))))), /*#__PURE__*/React.createElement("div", {
-    className: "sticky" + (calc.hasItems ? " visible" : "")
+    className: "sticky" + (step >= 5 ? " visible" : "")
   }, /*#__PURE__*/React.createElement("div", {
     className: "sticky-inner"
   }, /*#__PURE__*/React.createElement("div", {
