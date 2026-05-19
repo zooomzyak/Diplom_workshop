@@ -885,35 +885,41 @@ input[type=range]:disabled::-moz-range-thumb { background: var(--ink-mute); bord
   margin-top: 28px;
   pointer-events: auto;
 }
+/* Воздушная кнопка перехода: без рамки и фона — только текст + стрелка
+   вниз (контент раскрывается вниз). Мягкий tint-фон появляется лишь
+   при наведении. */
 .next-btn {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
-  padding: 14px 36px;
+  gap: 10px;
+  padding: 11px 26px;
   background: transparent;
-  border: 1.5px solid var(--red);
+  border: none;
   color: var(--red);
   font-family: 'Manrope', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: all 0.3s var(--ease);
-  border-radius: 2px;
+  border-radius: 999px;
+  transition: background 0.35s var(--ease), color 0.35s var(--ease);
 }
 .next-btn .arrow {
   display: inline-block;
-  transition: transform 0.3s ease;
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1;
+  animation: nextBob 1.8s ease-in-out infinite;
+}
+@keyframes nextBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(4px); }
 }
 .next-btn:hover {
-  background: var(--red);
-  color: var(--paper);
-  letter-spacing: 0.22em;
+  background: var(--red-tint);
+  color: var(--red-dark);
 }
-.next-btn:hover .arrow { transform: translateY(4px); }
+.next-btn:hover .arrow { animation-duration: 0.9s; }
 
 /* BREAKDOWN */
 .breakdown {
