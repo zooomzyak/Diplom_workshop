@@ -334,6 +334,7 @@ function App() {
   const [showAdd, setShowAdd] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [showMainStats, setShowMainStats] = useState(false);
+  const [selfProcessed, setSelfProcessed] = useState(false);
   const [showArticle, setShowArticle] = useState(false);
   const [step, setStep] = useState(1);
 
@@ -855,7 +856,18 @@ function App() {
     style: {
       paddingTop: 6
     }
-  }, /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "checkbox",
+    style: {
+      marginBottom: 14
+    }
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    checked: selfProcessed,
+    onChange: e => setSelfProcessed(e.target.checked)
+  }), /*#__PURE__*/React.createElement("span", {
+    className: "checkbox-mark"
+  }), /*#__PURE__*/React.createElement("span", null, "Я сам обработал / обработаю свои данные")), /*#__PURE__*/React.createElement("div", {
     className: "field-hint",
     style: {
       marginBottom: 10
@@ -1298,14 +1310,14 @@ function App() {
     className: "sidebar"
   }, /*#__PURE__*/React.createElement("div", {
     className: "sidebar-card"
-  }, /*#__PURE__*/React.createElement("div", {
+  }, step >= 5 && /*#__PURE__*/React.createElement("div", {
     className: "sidebar-label"
   }, "\u041F\u0440\u0435\u0434\u0432\u0430\u0440\u0438\u0442\u0435\u043B\u044C\u043D\u0430\u044F \u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C"), step >= 5 ? /*#__PURE__*/React.createElement("div", {
     className: "sidebar-price",
     key: Math.round(calc.finalPrice)
   }, formatPrice(calc.finalPrice), " \u20BD") : /*#__PURE__*/React.createElement("div", {
-    className: "sidebar-price sidebar-price-pending"
-  }, "\u0440\u0430\u0441\u0447\u0451\u0442 \u043F\u043E\u0441\u043B\u0435 \u0448\u0430\u0433\u0430 4"), step >= 5 && calc.hasItems && calc.complexity > 0 && /*#__PURE__*/React.createElement("div", {
+    className: "sidebar-hint"
+  }, "\u041F\u0440\u0435\u0434\u0432\u0430\u0440\u0438\u0442\u0435\u043B\u044C\u043D\u0430\u044F \u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C \u043E\u0442\u043E\u0431\u0440\u0430\u0437\u0438\u0442\u0441\u044F \u043F\u043E\u0441\u043B\u0435 \u0437\u0430\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u044F \u0432\u0441\u0435\u0445 \u0448\u0430\u0433\u043E\u0432"), step >= 5 && calc.hasItems && calc.complexity > 0 && /*#__PURE__*/React.createElement("div", {
     className: "sidebar-comfort"
   }, "\u043A\u043E\u043C\u0444\u043E\u0440\u0442\u043D\u043E \u0434\u043B\u044F \u0430\u0432\u0442\u043E\u0440\u043E\u0432 \xB7 ", comfortDays, " ", plural(comfortDays, ['день', 'дня', 'дней'])), step >= 5 && calc.items.length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "sidebar-section"
@@ -1336,11 +1348,13 @@ function App() {
     className: "label"
   }, "\u041F\u0440\u043E\u043C\u043E\u043A\u043E\u0434"), /*#__PURE__*/React.createElement("span", {
     className: "value negative"
-  }, "\u2212", calc.promoDiscount, "%"))), calc.hasItems ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("button", {
+  }, "\u2212", calc.promoDiscount, "%"))), step >= 5 && calc.hasItems && /*#__PURE__*/React.createElement("button", {
     className: "sidebar-cta",
     type: "button",
     onClick: openForm
   }, "\u041E\u0442\u043F\u0440\u0430\u0432\u0438\u0442\u044C \u0437\u0430\u044F\u0432\u043A\u0443"), /*#__PURE__*/React.createElement("div", {
+    className: "sidebar-help"
+  }, "\u0415\u0441\u043B\u0438 \u0432\u043E\u0437\u043D\u0438\u043A\u043B\u0438 \u0437\u0430\u0442\u0440\u0443\u0434\u043D\u0435\u043D\u0438\u044F \u0441 \u0432\u044B\u0431\u043E\u0440\u043E\u043C \u2014 \u043D\u0430\u043F\u0438\u0448\u0438\u0442\u0435 \u043D\u0430\u043C, \u043E\u0431\u0441\u0443\u0434\u0438\u043C \u043B\u0438\u0447\u043D\u043E"), /*#__PURE__*/React.createElement("div", {
     className: "contact-pair"
   }, /*#__PURE__*/React.createElement("a", {
     className: "sidebar-vk",
@@ -1352,9 +1366,7 @@ function App() {
     href: TG_LINK,
     target: "_blank",
     rel: "noopener noreferrer"
-  }, "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0432 Telegram \u2192"))) : /*#__PURE__*/React.createElement("div", {
-    className: "sidebar-cta-placeholder"
-  }, "\u0432\u044B\u0431\u0435\u0440\u0438\u0442\u0435 \u0442\u0438\u043F \u0440\u0430\u0431\u043E\u0442\u044B"), step >= 5 && calc.finalPrice > 10000 && /*#__PURE__*/React.createElement("div", {
+  }, "\u041D\u0430\u043F\u0438\u0441\u0430\u0442\u044C \u0432 Telegram \u2192")), step >= 5 && calc.finalPrice > 10000 && /*#__PURE__*/React.createElement("div", {
     className: "sidebar-installment"
   }, "\u0412\u043E\u0437\u043C\u043E\u0436\u043D\u0430 \u043E\u043F\u043B\u0430\u0442\u0430 \u0432 \u0440\u0430\u0441\u0441\u0440\u043E\u0447\u043A\u0443")))), /*#__PURE__*/React.createElement("div", {
     className: "modal-backdrop" + (showForm ? " open" : ""),
