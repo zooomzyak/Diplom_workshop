@@ -11,7 +11,10 @@
 
 // Имена листов в таблице
 const ORDERS_SHEET = 'Заявки';
-const PROMOS_SHEET = 'Промокоды';
+// Лист с промокодами. Берём первый существующий из списка —
+// устойчиво к написанию ("Амбасадоры"/"Амбассадоры") и обратно
+// совместимо со старым названием "Промокоды".
+const PROMOS_SHEETS = ['Амбасадоры', 'Амбассадоры', 'Промокоды'];
 
 // Telegram — токен бота и chat_id куда слать уведомления
 // ВАЖНО: эти значения подставляешь только в редакторе Apps Script (Google),
@@ -34,15 +37,22 @@ const BOT_ALERT_COOLDOWN_MIN = 30;
 // === GET: список активных промокодов ===
 function doGet(e) {
   try {
-    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(PROMOS_SHEET);
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = null;
+    for (let s = 0; s < PROMOS_SHEETS.length; s++) {
+      sheet = ss.getSheetByName(PROMOS_SHEETS[s]);
+      if (sheet) break;
+    }
     if (!sheet) {
-      return jsonResponse({ promos: {}, error: 'Не найден лист "' + PROMOS_SHEET + '"' });
+      return jsonResponse({ promos: {}, error: 'Не найден лист промокодов (' + PROMOS_SHEETS.join(' / ') + ')' });
     }
 
     const data = sheet.getDataRange().getValues();
     const promos = {};
 
-    // Ожидаем колонки: Промокод | Скидка % | Активен
+    // Ожидаем колонки: Промокод | Скидка % | Активен.
+    // Строки-заголовки (их может быть 1-2) отсеются сами: у них
+    // "Скидка %" не парсится в число → discount NaN → пропуск.
     for (let i = 1; i < data.length; i++) {
       const row = data[i];
       const code = String(row[0] || '').trim().toUpperCase();
