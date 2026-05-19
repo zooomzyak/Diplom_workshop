@@ -735,15 +735,7 @@ function App() {
     }, "\u2715"), /*#__PURE__*/React.createElement("span", {
       className: "card-title"
     }, w.name));
-  }), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    className: "card card-other" + (showAdd ? " open" : ""),
-    onClick: () => setShowAdd(!showAdd)
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "card-other-plus"
-  }, "+"), /*#__PURE__*/React.createElement("span", {
-    className: "card-title"
-  }, "\u0414\u0440\u0443\u0433\u0438\u0435 \u0440\u0430\u0431\u043E\u0442\u044B"))), /*#__PURE__*/React.createElement("div", {
+  })), /*#__PURE__*/React.createElement("div", {
     className: "expand" + (mainWorkData ? " open" : ""),
     ref: mainPanelRef
   }, /*#__PURE__*/React.createElement("div", {
@@ -864,15 +856,18 @@ function App() {
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
     checked: selfProcessed,
-    onChange: e => setSelfProcessed(e.target.checked)
+    onChange: e => {
+      setSelfProcessed(e.target.checked);
+      if (e.target.checked) setStats({});
+    }
   }), /*#__PURE__*/React.createElement("span", {
     className: "checkbox-mark"
-  }), /*#__PURE__*/React.createElement("span", null, "Я сам обработал / обработаю свои данные")), /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("span", null, "Я сам обработал / обработаю свои данные")), !selfProcessed && /*#__PURE__*/React.createElement("div", {
     className: "field-hint",
     style: {
       marginBottom: 10
     }
-  }, "✨ Не уверены, какие методы нужны? Напишите в заявке про вашу задачу — бесплатно подскажем, что именно понадобится."), /*#__PURE__*/React.createElement("div", {
+  }, "✨ Не уверены, какие методы нужны? Напишите в заявке про вашу задачу — бесплатно подскажем, что именно понадобится."), !selfProcessed && /*#__PURE__*/React.createElement("div", {
     className: "sub-list"
   }, STATS.map(s => /*#__PURE__*/React.createElement("label", {
     key: s.key,
@@ -887,7 +882,15 @@ function App() {
     className: "sub-item-name"
   }, s.name), /*#__PURE__*/React.createElement("span", {
     className: "sub-item-price"
-  }, s.customPrice ? "индивидуально" : formatPrice(s.price) + " ₽"))))))))))), /*#__PURE__*/React.createElement("div", {
+  }, s.customPrice ? "индивидуально" : formatPrice(s.price) + " ₽"))))))))))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    className: "card card-other card-other-standalone" + (showAdd ? " open" : ""),
+    onClick: () => setShowAdd(!showAdd)
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "card-other-plus"
+  }, "+"), /*#__PURE__*/React.createElement("span", {
+    className: "card-title"
+  }, "Другие работы")), /*#__PURE__*/React.createElement("div", {
     className: "expand" + (showAdd ? " open" : ""),
     ref: otherPanelRef
   }, /*#__PURE__*/React.createElement("div", {

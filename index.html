@@ -231,6 +231,13 @@ body {
   padding-top: 14px;
   padding-bottom: 14px;
 }
+/* "Другие работы" вынесена из сетки карточек — стоит отдельной полосой
+   под панелью объёма, прямо над своим раскрывающимся содержимым */
+.card-other-standalone {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 18px;
+}
 .card-other .card-title {
   color: var(--ink);
   margin: 0;
@@ -1052,7 +1059,7 @@ input[type=range]:disabled::-moz-range-thumb { background: var(--ink-mute); bord
     align-items: start;
   }
   .layout-title {
-    grid-column: 1 / -1;
+    grid-column: 1;
     grid-row: 1;
   }
   .form-col {
@@ -1066,7 +1073,7 @@ input[type=range]:disabled::-moz-range-thumb { background: var(--ink-mute); bord
     position: sticky;
     top: 24px;
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 1 / span 2;
     align-self: start;
   }
   .sticky { display: none !important; }
