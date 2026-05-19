@@ -1035,7 +1035,7 @@ function App() {
     className: "next-btn",
     type: "button",
     onClick: () => advance(3, deadlineRef)
-  }, "\u0414\u0430\u043B\u0435\u0435 ", /*#__PURE__*/React.createElement("span", {
+  }, "\u041A \u0441\u0440\u043E\u043A\u0430\u043C \u0432\u044B\u043F\u043E\u043B\u043D\u0435\u043D\u0438\u044F ", /*#__PURE__*/React.createElement("span", {
     className: "arrow"
   }, "\u2193")))), /*#__PURE__*/React.createElement("div", {
     className: "step-head" + (step >= 3 ? " active" : " locked")
@@ -1127,7 +1127,7 @@ function App() {
     className: "next-btn",
     type: "button",
     onClick: () => advance(4, orderRef)
-  }, "\u0414\u0430\u043B\u0435\u0435 ", /*#__PURE__*/React.createElement("span", {
+  }, "\u041A \u043C\u0435\u0441\u044F\u0446\u0443 \u0438 \u043F\u0440\u043E\u043C\u043E\u043A\u043E\u0434\u0443 ", /*#__PURE__*/React.createElement("span", {
     className: "arrow"
   }, "\u2193")))))), /*#__PURE__*/React.createElement("div", {
     className: "step-head" + (step >= 4 ? " active" : " locked")
@@ -1244,7 +1244,7 @@ function App() {
     className: "next-btn",
     type: "button",
     onClick: () => advance(5, calcRef)
-  }, "\u0414\u0430\u043B\u0435\u0435 ", /*#__PURE__*/React.createElement("span", {
+  }, "\u041A \u0438\u0442\u043E\u0433\u043E\u0432\u043E\u043C\u0443 \u0440\u0430\u0441\u0447\u0451\u0442\u0443 ", /*#__PURE__*/React.createElement("span", {
     className: "arrow"
   }, "\u2193")))))), /*#__PURE__*/React.createElement("div", {
     className: "step-head" + (step >= 5 ? " active" : " locked")
