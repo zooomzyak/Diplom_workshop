@@ -50,14 +50,30 @@ function doGet(e) {
     const data = sheet.getDataRange().getValues();
     const promos = {};
 
-    // Ожидаем колонки: Промокод | Скидка % | Активен.
-    // Строки-заголовки (их может быть 1-2) отсеются сами: у них
-    // "Скидка %" не парсится в число → discount NaN → пропуск.
-    for (let i = 1; i < data.length; i++) {
+    // Автоопределение колонок по шапке — устойчиво к перестановкам и
+    // добавлению новых колонок (ФИО, Ссылка, Дата обновления и т.п.).
+    // Ищем первую строку, в которой одновременно встречаются слова
+    // "Промокод", "Скидка" и "Актив" (в любом порядке, регистр любой).
+    let codeCol = -1, discountCol = -1, activeCol = -1, headerRow = -1;
+    const maxHeaderScan = Math.min(data.length, 10);
+    for (let h = 0; h < maxHeaderScan; h++) {
+      const row = data[h].map(function (v) { return String(v || '').toLowerCase().trim(); });
+      const c = row.indexOf('промокод');
+      const d = row.findIndex(function (v) { return v.indexOf('скидк') === 0; });
+      const a = row.findIndex(function (v) { return v.indexOf('актив') === 0; });
+      if (c !== -1 && d !== -1 && a !== -1 && d !== c && a !== c) {
+        codeCol = c; discountCol = d; activeCol = a; headerRow = h;
+        break;
+      }
+    }
+    // Фолбэк на старую раскладку (A|B|C), если шапку не распознали.
+    if (codeCol === -1) { codeCol = 0; discountCol = 1; activeCol = 2; headerRow = 0; }
+
+    for (let i = headerRow + 1; i < data.length; i++) {
       const row = data[i];
-      const code = String(row[0] || '').trim().toUpperCase();
-      const discount = Number(row[1]);
-      const activeRaw = row[2];
+      const code = String(row[codeCol] || '').trim().toUpperCase();
+      const discount = Number(row[discountCol]);
+      const activeRaw = row[activeCol];
 
       if (!code) continue;
       if (isNaN(discount) || discount <= 0 || discount > 100) continue;
