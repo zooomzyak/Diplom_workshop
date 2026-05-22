@@ -238,6 +238,15 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxpMgh7uflqSwuh
 const PROMO_DISCOUNT = 10;
 const VK_LINK = 'https://vk.com/diplom_workshop';
 const TG_LINK = 'https://t.me/diplom_workshop_bot';
+// === Telegram Mini App ===
+// Калькулятор работает и как обычный сайт, и как мини-приложение внутри
+// Telegram-бота @diplom_workshop_bot. Поля ниже заполнены, только когда
+// страница открыта из бота; на обычном сайте они пустые / false.
+const TG_WEBAPP = (typeof window !== 'undefined' && window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+const IN_TELEGRAM = !!(TG_WEBAPP && TG_WEBAPP.platform && TG_WEBAPP.platform !== 'unknown');
+const TG_USER = (IN_TELEGRAM && TG_WEBAPP.initDataUnsafe && TG_WEBAPP.initDataUnsafe.user) ? TG_WEBAPP.initDataUnsafe.user : null;
+const TG_USER_NAME = TG_USER ? [TG_USER.first_name, TG_USER.last_name].filter(Boolean).join(' ').trim() : '';
+const TG_USER_CONTACT = (TG_USER && TG_USER.username) ? ('@' + TG_USER.username) : '';
 const COLOR = {
   good: '#5C9170',
   warn: '#D4A857',
@@ -340,8 +349,8 @@ function App() {
 
   // Modal form state
   const [showForm, setShowForm] = useState(false);
-  const [formName, setFormName] = useState('');
-  const [formContact, setFormContact] = useState('');
+  const [formName, setFormName] = useState(TG_USER_NAME);
+  const [formContact, setFormContact] = useState(TG_USER_CONTACT);
   const [formComment, setFormComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -393,6 +402,34 @@ function App() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [showForm]);
+
+  // В Telegram внешние ссылки (VK) открываем через нативный API, а ссылку
+  // на самого бота — закрытием мини-приложения (пользователь уже в чате).
+  useEffect(() => {
+    if (!IN_TELEGRAM) return;
+    const onClick = e => {
+      const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if (!/^https?:/i.test(href)) return;
+      e.preventDefault();
+      if (href.indexOf('diplom_workshop_bot') !== -1) {
+        try {
+          TG_WEBAPP.close();
+          return;
+        } catch (err) {}
+      }
+      try {
+        if (TG_WEBAPP.openLink) {
+          TG_WEBAPP.openLink(href);
+          return;
+        }
+      } catch (err) {}
+      window.open(href, '_blank', 'noopener,noreferrer');
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, []);
   const advance = (target, ref) => {
     setStep(s => Math.max(s, target));
     requestAnimationFrame(() => {
@@ -659,6 +696,7 @@ function App() {
       name: formName.trim(),
       contact: formContact.trim(),
       comment: formComment.trim(),
+      source: IN_TELEGRAM ? 'telegram_miniapp' : 'website',
       config: {
         items: calc.items,
         basePrice: calc.basePrice,

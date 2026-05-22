@@ -8,11 +8,36 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<!-- Telegram Mini App SDK. Подключаем синхронно и до остальных скриптов,
+     чтобы window.Telegram.WebApp был доступен ниже. Вне Telegram безвреден. -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+/* Если страница открыта как Telegram Mini App — разворачиваем её на весь
+   экран и подгоняем цвет шапки/фона под бежевый фон калькулятора. Каждый
+   вызов изолирован: на старых клиентах часть методов может отсутствовать. */
+(function () {
+  var tg = window.Telegram && window.Telegram.WebApp;
+  if (!tg || tg.platform === 'unknown') return;
+  var safe = function (fn) { try { fn(); } catch (e) {} };
+  safe(function () { tg.expand(); });
+  safe(function () { tg.disableVerticalSwipes(); });
+  safe(function () { tg.setHeaderColor('#F5F0E8'); });
+  safe(function () { tg.setBackgroundColor('#F5F0E8'); });
+}());
+</script>
 <script>
 /* Показываем страницу только когда шрифты готовы — иначе на ~150мс
    виден системный шрифт (крупнее/жирнее), потом резкая подмена. */
 (function () {
-  var reveal = function () { document.documentElement.classList.add('fonts-ready'); };
+  var reveal = function () {
+    document.documentElement.classList.add('fonts-ready');
+    /* Telegram Mini App: сообщаем, что приложение готово к показу — именно
+       сейчас, когда страница уже видима (а не пока body ещё opacity:0). */
+    try {
+      var tg = window.Telegram && window.Telegram.WebApp;
+      if (tg) tg.ready();
+    } catch (e) {}
+  };
   if (document.fonts && document.fonts.ready) {
     var t = setTimeout(reveal, 1200); /* страховка: показать в любом случае */
     document.fonts.ready.then(function () { clearTimeout(t); reveal(); });
