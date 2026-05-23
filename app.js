@@ -437,6 +437,9 @@ function App() {
     });
   };
   const mainWorkData = MAIN_WORKS.find(w => w.key === mainWork);
+  // Кандидатская и докторская — слишком большие чеки, чтобы выторговывать
+  // пару тысяч за статобработку. Считаем её частью пакета.
+  const STATS_INCLUDED = mainWork === 'phd' || mainWork === 'doctor';
   const deadlineUnit = mainWorkData ? mainWorkData.deadlineUnit : 'days';
   const handleSelectMain = key => {
     if (mainWork === key) {
@@ -453,6 +456,14 @@ function App() {
       setDeadlineMonths(Math.min(36, Math.max(2, Math.ceil(w.complexity / 30 * 1.6))));
     } else {
       setDeadlineDays(Math.min(60, Math.max(7, Math.ceil(w.complexity * 2.5))));
+    }
+    // Кандидатская/докторская — статобработка уже в пакете, гасим её ручки,
+    // чтобы прежние выборы не утекали в цену, пока панели скрыты.
+    if (key === 'phd' || key === 'doctor') {
+      setStats({});
+      setShowMainStats(false);
+      setShowStats(false);
+      setSelfProcessed(false);
     }
   };
   const toggleAdd = key => {
@@ -868,7 +879,12 @@ function App() {
     max: mainWorkData ? mainWorkData.maxPages : 100,
     value: mainWorkData ? clampPages(partialPages, 1, mainWorkData.maxPages) : partialPages,
     onChange: e => setPartialPages(+e.target.value)
-  })))))), /*#__PURE__*/React.createElement("div", {
+  })))))), STATS_INCLUDED ? /*#__PURE__*/React.createElement("div", {
+    className: "field"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "field-hint",
+    style: { fontSize: 14, lineHeight: 1.55, marginTop: 0, padding: "2px 0" }
+  }, "✨ Статистическая обработка данных уже входит в стоимость. Методы подберём под вашу задачу.")) : /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("label", {
     className: "checkbox"
@@ -937,7 +953,7 @@ function App() {
     className: "panel"
   }, /*#__PURE__*/React.createElement("div", {
     className: "add-list"
-  }, /*#__PURE__*/React.createElement("div", {
+  }, !STATS_INCLUDED && /*#__PURE__*/React.createElement("div", {
     className: "add-item"
   }, /*#__PURE__*/React.createElement("div", {
     className: "add-item-head"
