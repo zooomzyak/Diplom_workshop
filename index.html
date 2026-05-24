@@ -64,10 +64,10 @@ strong { font-weight: 700; color: var(--ink); }
 
 /* COMMON */
 .container { max-width: var(--container); margin: 0 auto; padding-inline: 40px; }
-.section { padding-block: 88px; scroll-margin-top: 80px; }
+.section { padding-block: 56px; scroll-margin-top: 80px; }
 @media (max-width: 720px) {
   .container { padding-inline: 18px; }
-  .section { padding-block: 52px; scroll-margin-top: 68px; }
+  .section { padding-block: 36px; scroll-margin-top: 68px; }
 }
 .section-title {
   font-family: 'Cormorant Garamond', serif;
@@ -82,7 +82,7 @@ strong { font-weight: 700; color: var(--ink); }
 .section-sub {
   font-size: 16px;
   color: var(--ink-soft);
-  margin: 0 auto 44px;
+  margin: 0 auto 30px;
   text-align: center;
   max-width: 640px;
   line-height: 1.55;
@@ -163,21 +163,21 @@ strong { font-weight: 700; color: var(--ink); }
 
 /* HERO + MINI CALC */
 .hero {
-  padding-block: 36px 64px;
+  padding-block: 18px 36px;
 }
-@media (max-width: 720px) { .hero { padding-block: 20px 36px; } }
+@media (max-width: 720px) { .hero { padding-block: 12px 24px; } }
 
 .mini-calc {
   background: var(--paper);
   border: 1px solid var(--line);
   border-top: 4px solid var(--red);
   border-radius: 6px;
-  padding: 32px 36px;
+  padding: 22px 26px;
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
-  gap: 36px;
+  gap: 26px;
 }
-.mc-form { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.mc-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .mc-row { display: flex; flex-direction: column; gap: 8px; }
 .mc-label {
   font-size: 11px;
@@ -270,10 +270,10 @@ input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; backgroun
   background: var(--paper-soft);
   border: 1px solid var(--line);
   border-radius: 4px;
-  padding: 26px 28px;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   min-width: 0;
 }
 .mc-price-block { display: flex; flex-direction: column; gap: 6px; }
@@ -358,6 +358,7 @@ input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; backgroun
   letter-spacing: -0.01em;
 }
 .process-step p { font-size: 15px; color: var(--ink-soft); line-height: 1.6; }
+.process-step p a { color: var(--red); border-bottom: 1px dotted var(--red); white-space: nowrap; }
 @media (max-width: 540px) {
   .process-step { grid-template-columns: 40px 1fr; gap: 14px; padding: 18px; }
   .process-num { font-size: 32px; }
@@ -670,21 +671,21 @@ input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; backgroun
           <label class="mc-label" for="mc-work">Тип работы</label>
           <select class="mc-select" id="mc-work">
             <option value="course">Курсовая работа</option>
-            <option value="bachelor">Бакалаврская ВКР</option>
+            <option value="bachelor" selected>Бакалаврская ВКР</option>
             <option value="master">Магистерская ВКР</option>
             <option value="retraining">Переподготовка ВКР</option>
             <option value="phd">Кандидатская диссертация</option>
             <option value="doctor">Докторская диссертация</option>
           </select>
         </div>
-        <a class="mc-extras-link" href="/calculator/" target="_blank" rel="noopener">+ Дополнительные типы работ (в полном калькуляторе)</a>
+        <a class="mc-extras-link" href="/calculator/" target="_blank" rel="noopener">Дополнительные типы работ есть в полной версии калькулятора</a>
         <div class="mc-row">
           <div class="mc-row-head">
             <span class="mc-label">Объём</span>
-            <span class="mc-val"><span id="mc-pages-val">35</span> стр.</span>
+            <span class="mc-val"><span id="mc-pages-val">60</span> стр.</span>
           </div>
           <div class="mc-range-wrap">
-            <input type="range" id="mc-pages" min="15" max="80" value="35" step="1">
+            <input type="range" id="mc-pages" min="30" max="120" value="60" step="1">
           </div>
         </div>
         <div class="mc-row">
@@ -693,7 +694,7 @@ input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; backgroun
             <span class="mc-val"><span id="mc-days-val">30</span> <span id="mc-days-unit">дней</span></span>
           </div>
           <div class="mc-range-wrap">
-            <input type="range" id="mc-days" min="1" max="60" value="30" step="1">
+            <input type="range" id="mc-days" min="1" max="36" value="30" step="1">
           </div>
         </div>
       </div>
@@ -705,7 +706,7 @@ input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; backgroun
         </div>
         <div class="mc-divider"></div>
         <div class="mc-row">
-          <label class="mc-label" for="mc-month">Месяц защиты</label>
+          <label class="mc-label" for="mc-month">Месяц оформления заказа</label>
           <select class="mc-select" id="mc-month"></select>
         </div>
         <div class="mc-row">
@@ -714,7 +715,7 @@ input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; backgroun
         </div>
       </div>
     </div>
-    <p class="mc-foot">Цена ориентировочная. <a href="/calculator/" target="_blank" rel="noopener">Полный калькулятор</a> учитывает доп. услуги, статистику, статьи и другие надбавки.</p>
+    <p class="mc-foot">Больше видов услуг и опций есть в <a href="/calculator/" target="_blank" rel="noopener">полной версии калькулятора</a>.</p>
   </div>
 </section>
 
@@ -726,36 +727,36 @@ input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; backgroun
       <li class="process-step">
         <div class="process-num">1</div>
         <div>
-          <h3>Заявка</h3>
-          <p>Через Telegram-бот или ВК. Опишите работу: тему, объём, срок, требования. Можно приложить методичку.</p>
+          <h3>Опишите работу</h3>
+          <p>Вы пишете в <a href="https://t.me/diplom_workshop_bot" target="_blank" rel="noopener">@diplom_workshop_bot</a> или <a href="https://vk.com/diplom_workshop" target="_blank" rel="noopener">vk.com/diplom_workshop</a> и описываете вашу работу: тема, сроки, требования, пожелания. Ответим, как сможем, обычно это в течение часа.</p>
         </div>
       </li>
       <li class="process-step">
         <div class="process-num">2</div>
         <div>
-          <h3>Обсуждение</h3>
-          <p>Отвечаем в течение часа в рабочее время. Согласуем план, конкретную цену и сроки. Если тема не наша — честно скажем сразу.</p>
+          <h3>Договариваемся</h3>
+          <p>Согласуем конкретные стоимость и сроки, проясняем непонятные моменты.</p>
         </div>
       </li>
       <li class="process-step">
         <div class="process-num">3</div>
         <div>
-          <h3>Предоплата</h3>
-          <p>30–50% на карту самозанятого, с чеком из «Мой налог». На больших работах — поэтапно: оплачиваете главу — получаете главу.</p>
+          <h3>Оплата</h3>
+          <p>Вы можете сразу внести полную стоимость или начать с предоплаты в 50%, а вторую половину отправить после выполнения заказа. При необходимости возможны индивидуальные условия оплаты.</p>
         </div>
       </li>
       <li class="process-step">
         <div class="process-num">4</div>
         <div>
-          <h3>Работа по этапам</h3>
-          <p>Получаете готовые куски: введение → главы → выводы. Правки вносим сразу, не оставляем на финал.</p>
+          <h3>Выполнение заказа</h3>
+          <p>Обычно стараемся выполнить заказ раньше срока, чтобы оставить вам больше времени на его изучение. Как только работа готова — сразу отправляем её вам.</p>
         </div>
       </li>
       <li class="process-step">
         <div class="process-num">5</div>
         <div>
-          <h3>Финал и защита</h3>
-          <p>Доводим работу до состояния «можно защищать». Правок — сколько потребуется и сколько угодно по сроку.</p>
+          <h3>Сопровождение до защиты</h3>
+          <p>Если потребуется внести правки или задать вопрос по работе — делаете это неограниченное число раз. Готовы помочь с любыми ситуациями, которые могут возникнуть с работой.</p>
         </div>
       </li>
     </ol>
@@ -791,15 +792,14 @@ input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; backgroun
 <section id="guarantees" class="section">
   <div class="container">
     <h2 class="section-title">Гарантии</h2>
-    <p class="section-sub">Чёткие, без мелкого шрифта.</p>
     <div class="guarantees-grid">
       <article class="guarantee">
-        <h3>Бесконечные правки</h3>
-        <p>Любое количество правок в рамках исходного ТЗ — на любой срок, пока работа не дойдёт до защиты. Не считаем дни и не лимитируем итерации.</p>
+        <h3>Любое количество правок</h3>
+        <p>Сколько бы правок ни потребовал научный руководитель — внесём их сами. Бесконечный пинг-понг с замечаниями берём на себя; вашего времени и сил это не отнимает.</p>
       </article>
       <article class="guarantee">
-        <h3>Возврат денег</h3>
-        <p>Если работа не соответствует ТЗ — возвращаем предоплату полностью, без вопросов и попыток «доработать ещё чуть-чуть».</p>
+        <h3>Гарантия защиты</h3>
+        <p>Если работу не примут на защите — вернём всю стоимость полностью. К счастью, таких случаев у нас ещё не было.</p>
       </article>
     </div>
   </div>
@@ -944,8 +944,8 @@ document.querySelectorAll('.faq-item').forEach(function (item) {
   var PROMO_DISCOUNT = 10;
 
   var state = {
-    workKey: 'course',
-    pages: 35,
+    workKey: 'bachelor',
+    pages: 60,
     days: 30,
     month: new Date().getMonth() + 1,
     promo: ''
