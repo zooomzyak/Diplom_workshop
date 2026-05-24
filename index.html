@@ -434,86 +434,121 @@ input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; backgroun
   text-align: center;
 }
 .about-card p {
-  font-size: 16px;
-  color: var(--ink-soft);
+  font-size: 17px;
+  color: var(--ink);
   line-height: 1.65;
-  font-style: italic;
 }
 @media (max-width: 720px) { .about-card { padding: 28px 22px; } }
 
-/* SERVICES */
-.services-table {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  overflow: hidden;
-}
-.services-row {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 16px 28px;
-  padding: 16px 24px;
-  border-bottom: 1px solid var(--line-faint);
-  align-items: baseline;
-}
-.services-row:last-child { border-bottom: none; }
-.services-row.is-header { background: var(--paper-soft); }
-.services-row.is-group {
-  background: transparent;
-  padding-top: 22px;
-  padding-bottom: 8px;
+/* SERVICES — простой список без цен/сроков, статистика раскрывается */
+.services-list { margin: 0; }
+.services-group-title {
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ink-mute);
-  border-bottom: 1px solid var(--line-faint);
+  margin: 0 0 10px 4px;
 }
-.services-name {
+.services-group-title:not(:first-child) { margin-top: 24px; }
+.services-items {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+.services-item {
+  padding: 14px 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 3px;
   font-family: 'Cormorant Garamond', serif;
   font-size: 19px;
   font-weight: 600;
   color: var(--ink);
   letter-spacing: -0.005em;
 }
-.services-row.is-header .services-name,
-.services-row.is-header .services-price,
-.services-row.is-header .services-deadline {
-  font-family: 'Manrope', sans-serif;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-mute);
+.services-item.is-expandable {
+  grid-column: 1 / -1;
+  padding: 0;
+  overflow: hidden;
 }
-.services-price {
+.services-item-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 14px 20px;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  transition: background 0.25s, color 0.25s;
+}
+.services-item-head:hover { color: var(--red); background: var(--paper-soft); }
+.services-item-toggle {
   font-family: 'Manrope', sans-serif;
-  font-weight: 700;
+  font-size: 22px;
+  font-weight: 300;
   color: var(--red);
-  font-size: 17px;
-  white-space: nowrap;
-  letter-spacing: -0.005em;
-  text-align: right;
+  line-height: 1;
+  transition: transform 0.5s var(--ease);
+  flex-shrink: 0;
 }
-.services-deadline {
-  font-size: 13px;
+.services-item.is-open .services-item-toggle { transform: rotate(45deg); }
+.services-item.is-open .services-item-head { color: var(--red); background: var(--paper-soft); }
+.services-item-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.55s var(--ease);
+}
+.services-item.is-open .services-item-wrap { grid-template-rows: 1fr; }
+.services-item-content { overflow: hidden; min-height: 0; }
+.services-substats {
+  list-style: none;
+  padding: 0 22px 18px;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px 28px;
+}
+.services-substats li {
+  font-family: 'Manrope', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
   color: var(--ink-soft);
-  white-space: nowrap;
-  min-width: 96px;
-  text-align: right;
+  padding: 4px 0;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+.services-substats li::before {
+  content: '— ';
+  color: var(--ink-mute);
+  margin-right: 4px;
 }
 .services-note {
   font-size: 13px;
   color: var(--ink-mute);
   text-align: center;
-  margin-top: 18px;
+  margin-top: 20px;
   line-height: 1.5;
 }
+.services-note a { color: var(--red); border-bottom: 1px dotted var(--red); }
+@media (max-width: 720px) {
+  .services-items { grid-template-columns: 1fr; }
+  .services-substats { grid-template-columns: 1fr; }
+}
 @media (max-width: 540px) {
-  .services-row { grid-template-columns: 1fr auto; gap: 6px 16px; padding: 14px 16px; }
-  .services-deadline { grid-column: 1 / -1; font-size: 12px; text-align: left; }
-  .services-row.is-header .services-deadline { display: none; }
-  .services-name { font-size: 17px; }
+  .services-item, .services-item-head { padding: 12px 16px; font-size: 17px; }
+  .services-substats { padding: 0 16px 16px; }
 }
 
 /* FAQ */
@@ -809,7 +844,7 @@ input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; backgroun
   <div class="container">
     <h2 class="section-title">О сервисе</h2>
     <div class="about-card">
-      <p>Здесь будет короткий рассказ о команде и подходе. Пока обновляем — пишите в чат, расскажем лично.</p>
+      <p>Мы — небольшая команда преподавателей, которые помогают студентам и аспирантам довести их работы до защиты. Работаем в гуманитарных и социальных дисциплинах, постепенно расширяя список направлений.</p>
     </div>
   </div>
 </section>
@@ -817,34 +852,53 @@ input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; backgroun
 <section id="services" class="section">
   <div class="container">
     <h2 class="section-title">Что мы делаем</h2>
-    <p class="section-sub">От курсовой до докторской и любая мелочь между. Основное направление — гуманитарные и социальные науки; технические — по запросу.</p>
-    <div class="services-table" role="table">
-      <div class="services-row is-header" role="row">
-        <div class="services-name" role="columnheader">Тип работы</div>
-        <div class="services-price" role="columnheader">Стоимость</div>
-        <div class="services-deadline" role="columnheader">Срок</div>
-      </div>
-      <!-- ОСНОВНЫЕ — порядок как в калькуляторе MAIN_WORKS -->
-      <div class="services-row is-group"><div>Основные работы</div><div></div><div></div></div>
-      <div class="services-row"><div class="services-name">Курсовая работа</div><div class="services-price">от 10 000 ₽</div><div class="services-deadline">от 5 дней</div></div>
-      <div class="services-row"><div class="services-name">Бакалаврская ВКР</div><div class="services-price">от 15 000 ₽</div><div class="services-deadline">от 2 недель</div></div>
-      <div class="services-row"><div class="services-name">Магистерская ВКР</div><div class="services-price">от 25 000 ₽</div><div class="services-deadline">от 3 недель</div></div>
-      <div class="services-row"><div class="services-name">Переподготовка ВКР</div><div class="services-price">от 10 000 ₽</div><div class="services-deadline">от 1 недели</div></div>
-      <div class="services-row"><div class="services-name">Кандидатская диссертация</div><div class="services-price">от 100 000 ₽</div><div class="services-deadline">от 3 мес.</div></div>
-      <div class="services-row"><div class="services-name">Докторская диссертация</div><div class="services-price">от 500 000 ₽</div><div class="services-deadline">от 6 мес.</div></div>
-      <!-- ДОПОЛНИТЕЛЬНЫЕ — порядок как в калькуляторе «Другие работы» ORDER -->
-      <div class="services-row is-group"><div>Дополнительные работы</div><div></div><div></div></div>
-      <div class="services-row"><div class="services-name">Статистическая обработка данных</div><div class="services-price">от 1 000 ₽</div><div class="services-deadline">от 3 дней</div></div>
-      <div class="services-row"><div class="services-name">Реферат</div><div class="services-price">от 2 000 ₽</div><div class="services-deadline">от 2 дней</div></div>
-      <div class="services-row"><div class="services-name">Научная статья (РИНЦ / ВАК)</div><div class="services-price">от 4 000 ₽</div><div class="services-deadline">от 1 недели</div></div>
-      <div class="services-row"><div class="services-name">Отчёт по практике</div><div class="services-price">от 4 000 ₽</div><div class="services-deadline">от 3 дней</div></div>
-      <div class="services-row"><div class="services-name">Повышение оригинальности</div><div class="services-price">от 150 ₽ / стр.</div><div class="services-deadline">от 1 дня</div></div>
-      <div class="services-row"><div class="services-name">Эссе</div><div class="services-price">от 1 000 ₽</div><div class="services-deadline">от 2 дней</div></div>
-      <div class="services-row"><div class="services-name">Презентация</div><div class="services-price">от 1 000 ₽</div><div class="services-deadline">от 2 дней</div></div>
-      <div class="services-row"><div class="services-name">Речь к презентации</div><div class="services-price">от 1 000 ₽</div><div class="services-deadline">от 1 дня</div></div>
-      <div class="services-row"><div class="services-name">Домашняя работа</div><div class="services-price">от 1 000 ₽</div><div class="services-deadline">от 1 дня</div></div>
+    <p class="section-sub">От курсовой до докторской и любая мелочь между.</p>
+    <div class="services-list">
+      <div class="services-group-title">Основные работы</div>
+      <ul class="services-items">
+        <li class="services-item">Курсовая работа</li>
+        <li class="services-item">Бакалаврская ВКР</li>
+        <li class="services-item">Магистерская ВКР</li>
+        <li class="services-item">Переподготовка ВКР</li>
+        <li class="services-item">Кандидатская диссертация</li>
+        <li class="services-item">Докторская диссертация</li>
+      </ul>
+
+      <div class="services-group-title">Дополнительные работы</div>
+      <ul class="services-items">
+        <li class="services-item is-expandable">
+          <button class="services-item-head" type="button" aria-expanded="false">
+            <span>Статистическая обработка данных</span>
+            <span class="services-item-toggle" aria-hidden="true">+</span>
+          </button>
+          <div class="services-item-wrap">
+            <div class="services-item-content">
+              <ul class="services-substats">
+                <li>Корреляция (Пирсон / Спирмен)</li>
+                <li>Сравнение групп (Манна-Уитни / Уилкоксон)</li>
+                <li>Хи-квадрат Пирсона</li>
+                <li>Проверка нормальности распределения</li>
+                <li>Подсчёт шкал методики по ключу</li>
+                <li>Множественная регрессия</li>
+                <li>Дисперсионный анализ</li>
+                <li>Дискриминантный анализ</li>
+                <li>Факторный анализ</li>
+                <li>Более сложные статистические методы</li>
+              </ul>
+            </div>
+          </div>
+        </li>
+        <li class="services-item">Реферат</li>
+        <li class="services-item">Научная статья (РИНЦ / ВАК)</li>
+        <li class="services-item">Отчёт по практике</li>
+        <li class="services-item">Повышение оригинальности</li>
+        <li class="services-item">Эссе</li>
+        <li class="services-item">Презентация</li>
+        <li class="services-item">Речь к презентации</li>
+        <li class="services-item">Домашняя работа</li>
+      </ul>
     </div>
-    <p class="services-note">Цены ориентировочные. <a href="/calculator/" target="_blank" rel="noopener">Полный калькулятор</a> учитывает объём, срочность и сезон.</p>
+    <p class="services-note">Узнать стоимость и сроки — в <a href="#top" data-scroll>калькуляторе</a> выше.</p>
   </div>
 </section>
 
@@ -913,6 +967,16 @@ document.querySelectorAll('.faq-item').forEach(function (item) {
   if (!summary) return;
   summary.addEventListener('click', function () {
     item.classList.toggle('is-open');
+  });
+});
+
+/* === Раскрывашка «Статистическая обработка» в блоке услуг === */
+document.querySelectorAll('.services-item.is-expandable .services-item-head').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var item = btn.closest('.services-item');
+    if (!item) return;
+    var open = item.classList.toggle('is-open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
 });
 
