@@ -631,23 +631,30 @@ function App() {
     const monthData = MONTHS.find(m => m.num === month);
     const seasonDiscount = monthData ? monthData.discount : 0;
 
-    // Промокод: серверный список приоритетнее, fallback на локальный
+    // Промокод: серверный список приоритетнее, fallback на локальный.
+    // Значение из таблицы > 100 трактуется как разовая скидка в ₽
+    // (одноразовые промокоды на сумму), ≤ 100 — как процент. Одной
+    // колонкой описываются и %-промо амбассадоров, и индивидуальные
+    // скидки на сумму (типа «−5000 для Ивана»).
     const promoUpper = promo.trim().toUpperCase();
     let promoOk = false;
-    let promoDiscount = 0;
+    let promoRaw = 0;
     if (promoUpper) {
       if (serverPromos && Object.keys(serverPromos).length > 0) {
         if (serverPromos[promoUpper] !== undefined) {
           promoOk = true;
-          promoDiscount = Number(serverPromos[promoUpper]) || 0;
+          promoRaw = Number(serverPromos[promoUpper]) || 0;
         }
       } else if (promoUpper === PROMO_CODE) {
         promoOk = true;
-        promoDiscount = PROMO_DISCOUNT;
+        promoRaw = PROMO_DISCOUNT;
       }
     }
+    const promoIsAmount = promoRaw > 100;
+    const promoDiscount = promoIsAmount ? 0 : promoRaw;   // в процентах
+    const promoAmount = promoIsAmount ? promoRaw : 0;     // в рублях
     const totalModifier = urgency - seasonDiscount - promoDiscount;
-    const finalPrice = total * (1 + totalModifier / 100);
+    const finalPrice = Math.max(0, total * (1 + totalModifier / 100) - promoAmount);
     return {
       basePrice: total,
       complexity,
@@ -657,6 +664,8 @@ function App() {
       urgencyLabel,
       seasonDiscount,
       promoDiscount,
+      promoAmount,
+      promoIsAmount,
       promoOk,
       totalModifier,
       finalPrice,
@@ -716,6 +725,7 @@ function App() {
         seasonDiscount: calc.seasonDiscount,
         promoCode: calc.promoOk ? promo.trim().toUpperCase() : '',
         promoDiscount: calc.promoDiscount,
+        promoAmount: calc.promoAmount,
         totalModifier: calc.totalModifier,
         finalPrice: calc.finalPrice,
         deadline: deadlineValueShown + ' ' + deadlineUnitName,
@@ -1292,7 +1302,7 @@ function App() {
     spellCheck: false
   }), promo.trim() && /*#__PURE__*/React.createElement("div", {
     className: "promo-status " + (calc.promoOk ? 'success' : 'fail')
-  }, calc.promoOk ? '✓ Промокод применён · −' + PROMO_DISCOUNT + '%' : 'Промокод не распознан'))), /*#__PURE__*/React.createElement("div", {
+  }, calc.promoOk ? '✓ Промокод применён · −' + (calc.promoIsAmount ? formatPrice(calc.promoAmount) + ' ₽' : calc.promoDiscount + '%') : 'Промокод не распознан'))), /*#__PURE__*/React.createElement("div", {
     className: "next-wrap" + (step < 5 ? " visible" : "")
   }, /*#__PURE__*/React.createElement("button", {
     className: "next-btn",
@@ -1328,7 +1338,7 @@ function App() {
     className: "label"
   }, "\u0411\u0430\u0437\u043E\u0432\u0430\u044F \u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C"), /*#__PURE__*/React.createElement("span", {
     className: "value"
-  }, formatPrice(calc.basePrice), " \u20BD")), (calc.urgency > 0 || calc.seasonDiscount > 0 || calc.promoDiscount > 0) && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  }, formatPrice(calc.basePrice), " \u20BD")), (calc.urgency > 0 || calc.seasonDiscount > 0 || calc.promoDiscount > 0 || calc.promoAmount > 0) && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "bd-divider"
   }), calc.urgency > 0 && /*#__PURE__*/React.createElement("div", {
     className: "bd-row"
@@ -1342,13 +1352,13 @@ function App() {
     className: "label"
   }, "\u0421\u043A\u0438\u0434\u043A\u0430 \xB7 ", monthInfo.name.toLowerCase()), /*#__PURE__*/React.createElement("span", {
     className: "value negative"
-  }, "\u2212", calc.seasonDiscount, "%")), calc.promoDiscount > 0 && /*#__PURE__*/React.createElement("div", {
+  }, "\u2212", calc.seasonDiscount, "%")), (calc.promoDiscount > 0 || calc.promoAmount > 0) && /*#__PURE__*/React.createElement("div", {
     className: "bd-row"
   }, /*#__PURE__*/React.createElement("span", {
     className: "label"
-  }, "\u041F\u0440\u043E\u043C\u043E\u043A\u043E\u0434 ", PROMO_CODE), /*#__PURE__*/React.createElement("span", {
+  }, "\u041F\u0440\u043E\u043C\u043E\u043A\u043E\u0434 ", promo.trim().toUpperCase() || PROMO_CODE), /*#__PURE__*/React.createElement("span", {
     className: "value negative"
-  }, "\u2212", calc.promoDiscount, "%")), /*#__PURE__*/React.createElement("div", {
+  }, calc.promoIsAmount ? "\u2212" + formatPrice(calc.promoAmount) + " \u20BD" : "\u2212" + calc.promoDiscount + "%")), calc.totalModifier !== 0 && /*#__PURE__*/React.createElement("div", {
     className: "bd-row summary"
   }, /*#__PURE__*/React.createElement("span", {
     className: "label"
@@ -1385,7 +1395,7 @@ function App() {
     className: "label"
   }, item.name), /*#__PURE__*/React.createElement("span", {
     className: "value"
-  }, item.customPrice ? "\u0438\u043D\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043B\u044C\u043D\u043E" : formatPrice(item.price) + " \u20BD")))), step >= 5 && (calc.urgency > 0 || calc.seasonDiscount > 0 || calc.promoDiscount > 0) && /*#__PURE__*/React.createElement("div", {
+  }, item.customPrice ? "\u0438\u043D\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043B\u044C\u043D\u043E" : formatPrice(item.price) + " \u20BD")))), step >= 5 && (calc.urgency > 0 || calc.seasonDiscount > 0 || calc.promoDiscount > 0 || calc.promoAmount > 0) && /*#__PURE__*/React.createElement("div", {
     className: "sidebar-section"
   }, calc.urgency > 0 && /*#__PURE__*/React.createElement("div", {
     className: "sidebar-row"
@@ -1399,13 +1409,13 @@ function App() {
     className: "label"
   }, "\u0421\u0435\u0437\u043E\u043D \xB7 ", monthInfo.name.toLowerCase()), /*#__PURE__*/React.createElement("span", {
     className: "value negative"
-  }, "\u2212", calc.seasonDiscount, "%")), calc.promoDiscount > 0 && /*#__PURE__*/React.createElement("div", {
+  }, "\u2212", calc.seasonDiscount, "%")), (calc.promoDiscount > 0 || calc.promoAmount > 0) && /*#__PURE__*/React.createElement("div", {
     className: "sidebar-row"
   }, /*#__PURE__*/React.createElement("span", {
     className: "label"
   }, "\u041F\u0440\u043E\u043C\u043E\u043A\u043E\u0434"), /*#__PURE__*/React.createElement("span", {
     className: "value negative"
-  }, "\u2212", calc.promoDiscount, "%"))), step >= 5 && calc.hasItems && /*#__PURE__*/React.createElement("button", {
+  }, calc.promoIsAmount ? "\u2212" + formatPrice(calc.promoAmount) + " \u20BD" : "\u2212" + calc.promoDiscount + "%"))), step >= 5 && calc.hasItems && /*#__PURE__*/React.createElement("button", {
     className: "sidebar-cta",
     type: "button",
     onClick: openForm
