@@ -1006,6 +1006,8 @@ document.querySelectorAll('.services-item.is-expandable .services-item-head').fo
   ];
   var PROMO = 'DIPLOMA2026';
   var PROMO_DISCOUNT = 10;
+  var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxpMgh7uflqSwuhxEyxYWhNMShGx0IgTlmksWn2j-DQFUz9ZFr3M0GbMkb9GNwat3jK/exec';
+  var serverPromos = null;
 
   var state = {
     workKey: 'bachelor',
@@ -1099,18 +1101,36 @@ document.querySelectorAll('.services-item.is-expandable .services-item-head').fo
     var m = MONTHS.find(function (x) { return x.num === state.month; });
     var season = m ? m.discount : 0;
 
-    /* promo (mini-calc знает только локальный DIPLOMA2026; реальные коды — в полном) */
-    var promoOk = state.promo.trim().toUpperCase() === PROMO;
-    var promoDisc = promoOk ? PROMO_DISCOUNT : 0;
+    /* Промокод: серверный список приоритетнее, иначе локальный DIPLOMA2026.
+       Значение > 100 трактуется как разовая скидка в ₽, ≤ 100 — как процент
+       (та же логика, что в полном калькуляторе). */
+    var promoUpper = state.promo.trim().toUpperCase();
+    var promoOk = false;
+    var promoRaw = 0;
+    if (promoUpper) {
+      if (serverPromos && Object.keys(serverPromos).length > 0) {
+        if (serverPromos[promoUpper] !== undefined) {
+          promoOk = true;
+          promoRaw = Number(serverPromos[promoUpper]) || 0;
+        }
+      } else if (promoUpper === PROMO) {
+        promoOk = true;
+        promoRaw = PROMO_DISCOUNT;
+      }
+    }
+    var promoIsAmount = promoRaw > 100;
+    var promoDisc = promoIsAmount ? 0 : promoRaw;
+    var promoAmount = promoIsAmount ? promoRaw : 0;
 
     var mod = urgency - season - promoDisc;
-    var finalPrice = base * (1 + mod / 100);
+    var finalPrice = Math.max(0, base * (1 + mod / 100) - promoAmount);
 
     els.price.textContent = fmt(finalPrice) + ' ₽';
     var bits = [];
     if (urgency > 0) bits.push('+' + urgency + '% ' + urgencyLabel);
     if (season > 0)  bits.push('−' + season + '% сезон');
-    if (promoDisc > 0) bits.push('−' + promoDisc + '% промокод');
+    if (promoAmount > 0) bits.push('−' + fmt(promoAmount) + ' ₽ промокод');
+    else if (promoDisc > 0) bits.push('−' + promoDisc + '% промокод');
     els.mods.innerHTML = bits.length ? bits.join(' · ') : '&nbsp;';
   }
 
@@ -1146,6 +1166,17 @@ document.querySelectorAll('.services-item.is-expandable .services-item-head').fo
   fillMonths();
   syncWorkInputs();
   calculate();
+
+  /* Подтягиваем серверные промокоды (тот же Apps Script, что у полного
+     калькулятора). Когда придут — пересчитываем цену с их учётом. */
+  fetch(APPS_SCRIPT_URL).then(function (r) {
+    return r.ok ? r.json() : null;
+  }).then(function (j) {
+    if (j && j.promos && typeof j.promos === 'object') {
+      serverPromos = j.promos;
+      calculate();
+    }
+  }).catch(function () {});
 })();
 </script>
 </body>
