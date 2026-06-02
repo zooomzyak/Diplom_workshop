@@ -740,7 +740,7 @@ input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; backgroun
           <div class="mc-mods" id="mc-mods">&nbsp;</div>
         </div>
         <div class="mc-divider"></div>
-        <div class="mc-row">
+        <div class="mc-row" id="mc-month-row">
           <label class="mc-label" for="mc-month">Месяц оформления заказа</label>
           <select class="mc-select" id="mc-month"></select>
         </div>
@@ -1027,7 +1027,8 @@ document.querySelectorAll('.services-item.is-expandable .services-item-head').fo
     month: document.getElementById('mc-month'),
     promo: document.getElementById('mc-promo'),
     price: document.getElementById('mc-price'),
-    mods: document.getElementById('mc-mods')
+    mods: document.getElementById('mc-mods'),
+    monthRow: document.getElementById('mc-month-row')
   };
 
   function fmt(n) {
@@ -1078,6 +1079,9 @@ document.querySelectorAll('.services-item.is-expandable .services-item-head').fo
     var forms = w.unit === 'months' ? ['месяц', 'месяца', 'месяцев'] : ['день', 'дня', 'дней'];
     els.daysVal.textContent = def;
     els.daysUnit.textContent = plural(def, forms);
+    /* Сезонная скидка по месяцу не применяется к диссертациям — прячем поле */
+    var seasonOff = state.workKey === 'phd' || state.workKey === 'doctor';
+    if (els.monthRow) els.monthRow.style.display = seasonOff ? 'none' : '';
   }
 
   function calculate() {
@@ -1097,9 +1101,10 @@ document.querySelectorAll('.services-item.is-expandable .services-item-head').fo
     else if (ratio >= 1.5) { urgency = 60;  urgencyLabel = 'интенсивно';  }
     else if (ratio >= 1)   { urgency = 30;  urgencyLabel = 'ускоренно';   }
 
-    /* season */
+    /* season — не применяется к диссертациям (кандидатская/докторская) */
     var m = MONTHS.find(function (x) { return x.num === state.month; });
-    var season = m ? m.discount : 0;
+    var seasonOff = state.workKey === 'phd' || state.workKey === 'doctor';
+    var season = seasonOff ? 0 : (m ? m.discount : 0);
 
     /* Промокод: серверный список приоритетнее, иначе локальный DIPLOMA2026.
        Значение > 100 трактуется как разовая скидка в ₽, ≤ 100 — как процент
