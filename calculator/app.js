@@ -172,67 +172,6 @@ const STATS = [{
   complexity: 0,
   customPrice: true
 }];
-const MONTHS = [{
-  num: 1,
-  name: 'Январь',
-  short: 'Янв',
-  discount: 0
-}, {
-  num: 2,
-  name: 'Февраль',
-  short: 'Фев',
-  discount: 20
-}, {
-  num: 3,
-  name: 'Март',
-  short: 'Мар',
-  discount: 20
-}, {
-  num: 4,
-  name: 'Апрель',
-  short: 'Апр',
-  discount: 10
-}, {
-  num: 5,
-  name: 'Май',
-  short: 'Май',
-  discount: 0
-}, {
-  num: 6,
-  name: 'Июнь',
-  short: 'Июн',
-  discount: 0
-}, {
-  num: 7,
-  name: 'Июль',
-  short: 'Июл',
-  discount: 20
-}, {
-  num: 8,
-  name: 'Август',
-  short: 'Авг',
-  discount: 20
-}, {
-  num: 9,
-  name: 'Сентябрь',
-  short: 'Сен',
-  discount: 20
-}, {
-  num: 10,
-  name: 'Октябрь',
-  short: 'Окт',
-  discount: 20
-}, {
-  num: 11,
-  name: 'Ноябрь',
-  short: 'Ноя',
-  discount: 10
-}, {
-  num: 12,
-  name: 'Декабрь',
-  short: 'Дек',
-  discount: 0
-}];
 const PROMO_CODE = 'DIPLOMA2026';
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxpMgh7uflqSwuhxEyxYWhNMShGx0IgTlmksWn2j-DQFUz9ZFr3M0GbMkb9GNwat3jK/exec';
 const PROMO_DISCOUNT = 10;
@@ -296,19 +235,6 @@ function buildDeadlineGradient(complexity, min, max) {
     ${COLOR.warn} ${p2}, ${COLOR.warn} ${p3},
     ${COLOR.good} ${p3}, ${COLOR.good} 100%)`;
 }
-function buildMonthGradient() {
-  const stops = [];
-  MONTHS.forEach((m, i) => {
-    let aPos, bPos;
-    if (i === 0) aPos = '0%';else aPos = thumbPosCalc((2 * i - 1) / 22);
-    if (i === 11) bPos = '100%';else bPos = thumbPosCalc((2 * i + 1) / 22);
-    let c;
-    if (m.discount === 0) c = COLOR.crit;else if (m.discount === 10) c = COLOR.warn;else c = COLOR.good;
-    stops.push(`${c} ${aPos}`, `${c} ${bPos}`);
-  });
-  return `linear-gradient(to right, ${stops.join(', ')})`;
-}
-const MONTH_GRADIENT = buildMonthGradient();
 function smoothScrollTo(el, duration) {
   if (!el || typeof window === 'undefined') return;
   const startY = window.scrollY || window.pageYOffset || 0;
@@ -338,7 +264,6 @@ function App() {
   const [addWorks, setAddWorks] = useState({});
   const [stats, setStats] = useState({});
   const [articles, setArticles] = useState({});
-  const [month, setMonth] = useState(new Date().getMonth() + 1);
   const [promo, setPromo] = useState('');
   const [showAdd, setShowAdd] = useState(false);
   const [showStats, setShowStats] = useState(false);
@@ -628,8 +553,6 @@ function App() {
         urgencyLabel = 'форсированно';
       }
     }
-    const monthData = MONTHS.find(m => m.num === month);
-    const seasonDiscount = monthData ? monthData.discount : 0;
 
     // Промокод: серверный список приоритетнее, fallback на локальный.
     // Значение из таблицы > 100 трактуется как разовая скидка в ₽
@@ -653,7 +576,7 @@ function App() {
     const promoIsAmount = promoRaw > 100;
     const promoDiscount = promoIsAmount ? 0 : promoRaw;   // в процентах
     const promoAmount = promoIsAmount ? promoRaw : 0;     // в рублях
-    const totalModifier = urgency - seasonDiscount - promoDiscount;
+    const totalModifier = urgency - promoDiscount;
     const finalPrice = Math.max(0, total * (1 + totalModifier / 100) - promoAmount);
     return {
       basePrice: total,
@@ -662,7 +585,6 @@ function App() {
       urgency,
       level,
       urgencyLabel,
-      seasonDiscount,
       promoDiscount,
       promoAmount,
       promoIsAmount,
@@ -673,8 +595,7 @@ function App() {
       hasItems: items.length > 0,
       deadlineDaysEff
     };
-  }, [mainWorkData, mainPages, partial, partialPages, addWorks, stats, articles, month, promo, deadlineDays, deadlineMonths, deadlineUnit, serverPromos]);
-  const monthInfo = MONTHS.find(m => m.num === month);
+  }, [mainWorkData, mainPages, partial, partialPages, addWorks, stats, articles, promo, deadlineDays, deadlineMonths, deadlineUnit, serverPromos]);
   const comfortDays = Math.max(1, Math.ceil(calc.complexity));
   const deadlineMin = 1;
   const deadlineMax = useMemo(() => getDeadlineMax(calc.complexity, deadlineUnit), [calc.complexity, deadlineUnit]);
@@ -722,14 +643,12 @@ function App() {
         basePrice: calc.basePrice,
         urgency: calc.urgency,
         urgencyLabel: calc.urgencyLabel,
-        seasonDiscount: calc.seasonDiscount,
         promoCode: calc.promoOk ? promo.trim().toUpperCase() : '',
         promoDiscount: calc.promoDiscount,
         promoAmount: calc.promoAmount,
         totalModifier: calc.totalModifier,
         finalPrice: calc.finalPrice,
         deadline: deadlineValueShown + ' ' + deadlineUnitName,
-        month: monthInfo.name,
         comfortDays: comfortDays
       }
     };
@@ -1209,84 +1128,6 @@ function App() {
   }, /*#__PURE__*/React.createElement("div", {
     className: "panel"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "field",
-    style: {
-      marginBottom: 28
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    className: "month-display",
-    key: month
-  }, monthInfo.name), /*#__PURE__*/React.createElement("div", {
-    className: "month-discount-line " + (monthInfo.discount > 0 ? 'has' : '')
-  }, monthInfo.discount > 0 ? '— скидка ' + monthInfo.discount + '%' : '— сезон высокого спроса, без скидки'), /*#__PURE__*/React.createElement("div", {
-    className: "range-wrap"
-  }, /*#__PURE__*/React.createElement("input", {
-    type: "range",
-    min: 1,
-    max: 12,
-    value: month,
-    onChange: e => setMonth(+e.target.value),
-    style: {
-      '--track-bg': MONTH_GRADIENT
-    }
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "month-marks"
-  }, MONTHS.map((m, i) => {
-    const frac = i / 11;
-    return /*#__PURE__*/React.createElement("span", {
-      key: 't' + m.num,
-      className: "tick " + (month === m.num ? 'current' : ''),
-      style: {
-        left: 'calc(' + frac + ' * (100% - 20px) + 10px)'
-      }
-    });
-  }), MONTHS.map((m, i) => {
-    const frac = i / 11;
-    let style;
-    if (i === 0) {
-      style = {
-        left: '10px'
-      };
-    } else if (i === 11) {
-      style = {
-        right: '10px'
-      };
-    } else {
-      style = {
-        left: 'calc(' + frac + ' * (100% - 20px) + 10px)',
-        transform: 'translateX(-50%)'
-      };
-    }
-    return /*#__PURE__*/React.createElement("span", {
-      key: 'l' + m.num,
-      className: "month-label " + (month === m.num ? 'current' : ''),
-      style: style
-    }, /*#__PURE__*/React.createElement("span", {
-      className: "lbl-full"
-    }, m.name), /*#__PURE__*/React.createElement("span", {
-      className: "lbl-short"
-    }, m.short));
-  })), /*#__PURE__*/React.createElement("div", {
-    className: "zone-legend",
-    style: {
-      marginTop: 18
-    }
-  }, /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("span", {
-    className: "dot",
-    style: {
-      background: COLOR.crit
-    }
-  }), "\u0441\u0435\u0437\u043E\u043D \u0432\u044B\u0441\u043E\u043A\u043E\u0433\u043E \u0441\u043F\u0440\u043E\u0441\u0430"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("span", {
-    className: "dot",
-    style: {
-      background: COLOR.warn
-    }
-  }), "\u0441\u043A\u0438\u0434\u043A\u0430 10%"), /*#__PURE__*/React.createElement("span", null, /*#__PURE__*/React.createElement("span", {
-    className: "dot",
-    style: {
-      background: COLOR.good
-    }
-  }), "\u0441\u043A\u0438\u0434\u043A\u0430 20%"))), /*#__PURE__*/React.createElement("div", {
     className: "field"
   }, /*#__PURE__*/React.createElement("div", {
     className: "field-row"
@@ -1338,7 +1179,7 @@ function App() {
     className: "label"
   }, "\u0411\u0430\u0437\u043E\u0432\u0430\u044F \u0441\u0442\u043E\u0438\u043C\u043E\u0441\u0442\u044C"), /*#__PURE__*/React.createElement("span", {
     className: "value"
-  }, formatPrice(calc.basePrice), " \u20BD")), (calc.urgency > 0 || calc.seasonDiscount > 0 || calc.promoDiscount > 0 || calc.promoAmount > 0) && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
+  }, formatPrice(calc.basePrice), " \u20BD")), (calc.urgency > 0 || calc.promoDiscount > 0 || calc.promoAmount > 0) && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "bd-divider"
   }), calc.urgency > 0 && /*#__PURE__*/React.createElement("div", {
     className: "bd-row"
@@ -1346,13 +1187,7 @@ function App() {
     className: "label"
   }, "\u041D\u0430\u0446\u0435\u043D\u043A\u0430 \u0437\u0430 \u0441\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C"), /*#__PURE__*/React.createElement("span", {
     className: "value positive"
-  }, "+", calc.urgency, "%")), calc.seasonDiscount > 0 && /*#__PURE__*/React.createElement("div", {
-    className: "bd-row"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "label"
-  }, "\u0421\u043A\u0438\u0434\u043A\u0430 \xB7 ", monthInfo.name.toLowerCase()), /*#__PURE__*/React.createElement("span", {
-    className: "value negative"
-  }, "\u2212", calc.seasonDiscount, "%")), (calc.promoDiscount > 0 || calc.promoAmount > 0) && /*#__PURE__*/React.createElement("div", {
+  }, "+", calc.urgency, "%")), (calc.promoDiscount > 0 || calc.promoAmount > 0) && /*#__PURE__*/React.createElement("div", {
     className: "bd-row"
   }, /*#__PURE__*/React.createElement("span", {
     className: "label"
@@ -1395,7 +1230,7 @@ function App() {
     className: "label"
   }, item.name), /*#__PURE__*/React.createElement("span", {
     className: "value"
-  }, item.customPrice ? "\u0438\u043D\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043B\u044C\u043D\u043E" : formatPrice(item.price) + " \u20BD")))), step >= 5 && (calc.urgency > 0 || calc.seasonDiscount > 0 || calc.promoDiscount > 0 || calc.promoAmount > 0) && /*#__PURE__*/React.createElement("div", {
+  }, item.customPrice ? "\u0438\u043D\u0434\u0438\u0432\u0438\u0434\u0443\u0430\u043B\u044C\u043D\u043E" : formatPrice(item.price) + " \u20BD")))), step >= 5 && (calc.urgency > 0 || calc.promoDiscount > 0 || calc.promoAmount > 0) && /*#__PURE__*/React.createElement("div", {
     className: "sidebar-section"
   }, calc.urgency > 0 && /*#__PURE__*/React.createElement("div", {
     className: "sidebar-row"
@@ -1403,13 +1238,7 @@ function App() {
     className: "label"
   }, "\u0421\u0440\u043E\u0447\u043D\u043E\u0441\u0442\u044C"), /*#__PURE__*/React.createElement("span", {
     className: "value positive"
-  }, "+", calc.urgency, "%")), calc.seasonDiscount > 0 && /*#__PURE__*/React.createElement("div", {
-    className: "sidebar-row"
-  }, /*#__PURE__*/React.createElement("span", {
-    className: "label"
-  }, "\u0421\u0435\u0437\u043E\u043D \xB7 ", monthInfo.name.toLowerCase()), /*#__PURE__*/React.createElement("span", {
-    className: "value negative"
-  }, "\u2212", calc.seasonDiscount, "%")), (calc.promoDiscount > 0 || calc.promoAmount > 0) && /*#__PURE__*/React.createElement("div", {
+  }, "+", calc.urgency, "%")), (calc.promoDiscount > 0 || calc.promoAmount > 0) && /*#__PURE__*/React.createElement("div", {
     className: "sidebar-row"
   }, /*#__PURE__*/React.createElement("span", {
     className: "label"
