@@ -4,61 +4,8 @@ const {
   useEffect,
   useRef
 } = React;
-const MAIN_WORKS = [{
-  key: 'course',
-  name: 'Курсовая работа',
-  base: 10000,
-  complexity: 4,
-  defaultPages: 35,
-  minPages: 15,
-  maxPages: 80,
-  deadlineUnit: 'days'
-}, {
-  key: 'bachelor',
-  name: 'Бакалаврская ВКР',
-  base: 15000,
-  complexity: 12,
-  defaultPages: 60,
-  minPages: 30,
-  maxPages: 120,
-  deadlineUnit: 'days'
-}, {
-  key: 'master',
-  name: 'Магистерская ВКР',
-  base: 25000,
-  complexity: 18,
-  defaultPages: 80,
-  minPages: 50,
-  maxPages: 150,
-  deadlineUnit: 'days'
-}, {
-  key: 'retraining',
-  name: 'Переподготовка ВКР',
-  base: 10000,
-  complexity: 8,
-  defaultPages: 35,
-  minPages: 25,
-  maxPages: 70,
-  deadlineUnit: 'days'
-}, {
-  key: 'phd',
-  name: 'Кандидатская диссертация',
-  base: 100000,
-  complexity: 100,
-  defaultPages: 150,
-  minPages: 100,
-  maxPages: 250,
-  deadlineUnit: 'months'
-}, {
-  key: 'doctor',
-  name: 'Докторская диссертация',
-  base: 500000,
-  complexity: 250,
-  defaultPages: 300,
-  minPages: 200,
-  maxPages: 500,
-  deadlineUnit: 'months'
-}];
+// Типы работ берутся из общего ядра calc-core.js (см. window.DWCalc)
+const MAIN_WORKS = DWCalc.WORKS;
 const ADDITIONAL_WORKS = [{
   key: 'abstract',
   name: 'Реферат',
@@ -169,70 +116,11 @@ const STATS = [{
   complexity: 0,
   customPrice: true
 }];
-const MONTHS = [{
-  num: 1,
-  name: 'Январь',
-  short: 'Янв',
-  discount: 0
-}, {
-  num: 2,
-  name: 'Февраль',
-  short: 'Фев',
-  discount: 20
-}, {
-  num: 3,
-  name: 'Март',
-  short: 'Мар',
-  discount: 20
-}, {
-  num: 4,
-  name: 'Апрель',
-  short: 'Апр',
-  discount: 10
-}, {
-  num: 5,
-  name: 'Май',
-  short: 'Май',
-  discount: 0
-}, {
-  num: 6,
-  name: 'Июнь',
-  short: 'Июн',
-  discount: 0
-}, {
-  num: 7,
-  name: 'Июль',
-  short: 'Июл',
-  discount: 20
-}, {
-  num: 8,
-  name: 'Август',
-  short: 'Авг',
-  discount: 20
-}, {
-  num: 9,
-  name: 'Сентябрь',
-  short: 'Сен',
-  discount: 20
-}, {
-  num: 10,
-  name: 'Октябрь',
-  short: 'Окт',
-  discount: 20
-}, {
-  num: 11,
-  name: 'Ноябрь',
-  short: 'Ноя',
-  discount: 10
-}, {
-  num: 12,
-  name: 'Декабрь',
-  short: 'Дек',
-  discount: 0
-}];
-const PROMO_CODE = 'DIPLOMA2026';
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxpMgh7uflqSwuhxEyxYWhNMShGx0IgTlmksWn2j-DQFUz9ZFr3M0GbMkb9GNwat3jK/exec';
-const PROMO_DISCOUNT = 10;
+// Месяцы/скидки и промо-настройки — из общего ядра calc-core.js
+const MONTHS = DWCalc.MONTHS;
+const PROMO_CODE = DWCalc.PROMO_CODE;
+const APPS_SCRIPT_URL = DWCalc.APPS_SCRIPT_URL;
+const PROMO_DISCOUNT = DWCalc.PROMO_DISCOUNT;
 
 // Конфиг услуги «оригинальность / снижение ИИ». Все числа правятся здесь.
 const ORIG_CONFIG = {
@@ -292,18 +180,9 @@ function thumbPosCalc(frac) {
   const f = Math.max(0, Math.min(1, frac));
   return `calc(${f.toFixed(6)} * (100% - ${THUMB_W}px) + ${THUMB_W / 2}px)`;
 }
-function formatPrice(n) {
-  return Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' ');
-}
-function plural(n, forms) {
-  const abs = Math.abs(n);
-  const m10 = abs % 10;
-  const m100 = abs % 100;
-  if (m100 >= 11 && m100 <= 14) return forms[2];
-  if (m10 === 1) return forms[0];
-  if (m10 >= 2 && m10 <= 4) return forms[1];
-  return forms[2];
-}
+// Хелперы вывода — из общего ядра calc-core.js
+const formatPrice = DWCalc.formatPrice;
+const plural = DWCalc.plural;
 function getDeadlineMax(complexity, unit) {
   if (unit === 'months') {
     if (complexity <= 0) return 12;
@@ -571,12 +450,11 @@ function App() {
         complexPos = pages * (w.complexity / w.defaultPages) * PARTIAL_RATE_MULT;
         label = w.name + ' · частично, ' + pages + ' стр.';
       } else {
-        const safePages = Math.max(1, mainPages);
-        const r = safePages / w.defaultPages;
-        const k = Math.pow(r, 0.5);
-        pricePos = w.base * k;
-        complexPos = w.complexity * k;
-        label = w.name + ' · ' + safePages + ' стр.';
+        // Базовая цена позиции — из общего ядра calc-core.js
+        const wp = DWCalc.workPrice(w, mainPages);
+        pricePos = wp.price;
+        complexPos = wp.complexity;
+        label = w.name + ' · ' + wp.pages + ' стр.';
       }
       total += pricePos;
       complexity += complexPos;
@@ -662,58 +540,30 @@ function App() {
       });
     });
     const deadlineDaysEff = deadlineUnit === 'months' ? Math.max(1, deadlineMonths) * 30 : Math.max(1, deadlineDays);
-    let urgency = 0;
-    let level = 0;
-    let urgencyLabel = 'комфортно';
-    let ratio = 0;
-    if (complexity > 0 && deadlineDaysEff > 0) {
-      ratio = complexity / deadlineDaysEff;
-      if (ratio < 1.0) {
-        urgency = 0;
-        level = 0;
-        urgencyLabel = 'комфортно';
-      } else if (ratio <= 1.5) {
-        urgency = 30;
-        level = 1;
-        urgencyLabel = 'ускоренно';
-      } else if (ratio <= 2.0) {
-        urgency = 60;
-        level = 2;
-        urgencyLabel = 'интенсивно';
-      } else {
-        urgency = 100;
-        level = 3;
-        urgencyLabel = 'форсированно';
-      }
-    }
-    const monthData = MONTHS.find(m => m.num === month);
-    // Сезонная скидка по месяцу не применяется к диссертациям (кандидатская/докторская)
-    const seasonDiscount = STATS_INCLUDED ? 0 : (monthData ? monthData.discount : 0);
+    // Наценка за срочность — из общего ядра calc-core.js
+    const _u = DWCalc.urgency(complexity, deadlineDaysEff);
+    const urgency = _u.percent;
+    const level = _u.level;
+    const urgencyLabel = _u.label;
+    const ratio = _u.ratio;
+    // Сезонная скидка (для диссертаций — 0) — из общего ядра calc-core.js
+    const seasonDiscount = DWCalc.seasonDiscount(month, mainWork);
 
     // Промокод: серверный список приоритетнее, fallback на локальный.
     // Значение из таблицы > 100 трактуется как разовая скидка в ₽
     // (одноразовые промокоды на сумму), ≤ 100 — как процент. Одной
     // колонкой описываются и %-промо амбассадоров, и индивидуальные
     // скидки на сумму (типа «−5000 для Ивана»).
-    const promoUpper = promo.trim().toUpperCase();
-    let promoOk = false;
-    let promoRaw = 0;
-    if (promoUpper) {
-      if (serverPromos && Object.keys(serverPromos).length > 0) {
-        if (serverPromos[promoUpper] !== undefined) {
-          promoOk = true;
-          promoRaw = Number(serverPromos[promoUpper]) || 0;
-        }
-      } else if (promoUpper === PROMO_CODE) {
-        promoOk = true;
-        promoRaw = PROMO_DISCOUNT;
-      }
-    }
-    const promoIsAmount = promoRaw > 100;
-    const promoDiscount = promoIsAmount ? 0 : promoRaw;   // в процентах
-    const promoAmount = promoIsAmount ? promoRaw : 0;     // в рублях
-    const totalModifier = urgency - seasonDiscount - promoDiscount;
-    const finalPrice = Math.max(0, total * (1 + totalModifier / 100) - promoAmount);
+    // Промокод — из общего ядра calc-core.js
+    const _p = DWCalc.resolvePromo(promo, serverPromos);
+    const promoOk = _p.ok;
+    const promoIsAmount = _p.isAmount;
+    const promoDiscount = _p.discount;
+    const promoAmount = _p.amount;
+    // Итоговая цена с наценками/скидками — из общего ядра calc-core.js
+    const _f = DWCalc.priceWithModifiers(total, urgency, seasonDiscount, promoDiscount, promoAmount);
+    const totalModifier = _f.modifier;
+    const finalPrice = _f.finalPrice;
     return {
       basePrice: total,
       complexity,

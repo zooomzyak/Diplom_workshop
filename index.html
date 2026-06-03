@@ -675,6 +675,8 @@ input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; backgroun
   .footer-cta-text { font-size: 22px; }
 }
 </style>
+<!-- Общее ядро калькуляторов (данные + формулы цены). Грузится до инлайн-скриптов. -->
+<script src="/calc-core.js"></script>
 </head>
 <body id="top">
 
@@ -982,31 +984,11 @@ document.querySelectorAll('.services-item.is-expandable .services-item-head').fo
 
 /* === MINI CALC === */
 (function () {
-  var WORKS = [
-    { key: 'course',     name: 'Курсовая работа',           base: 10000,  complexity: 4,   defaultPages: 35,  minPages: 15,  maxPages: 80,  unit: 'days' },
-    { key: 'bachelor',   name: 'Бакалаврская ВКР',          base: 15000,  complexity: 12,  defaultPages: 60,  minPages: 30,  maxPages: 120, unit: 'days' },
-    { key: 'master',     name: 'Магистерская ВКР',          base: 25000,  complexity: 18,  defaultPages: 80,  minPages: 50,  maxPages: 150, unit: 'days' },
-    { key: 'retraining', name: 'Переподготовка ВКР',        base: 10000,  complexity: 8,   defaultPages: 35,  minPages: 25,  maxPages: 70,  unit: 'days' },
-    { key: 'phd',        name: 'Кандидатская диссертация',  base: 100000, complexity: 100, defaultPages: 150, minPages: 100, maxPages: 250, unit: 'months' },
-    { key: 'doctor',     name: 'Докторская диссертация',    base: 500000, complexity: 250, defaultPages: 300, minPages: 200, maxPages: 500, unit: 'months' }
-  ];
-  var MONTHS = [
-    { num: 1,  name: 'Январь',   discount: 0 },
-    { num: 2,  name: 'Февраль',  discount: 20 },
-    { num: 3,  name: 'Март',     discount: 20 },
-    { num: 4,  name: 'Апрель',   discount: 10 },
-    { num: 5,  name: 'Май',      discount: 0 },
-    { num: 6,  name: 'Июнь',     discount: 0 },
-    { num: 7,  name: 'Июль',     discount: 20 },
-    { num: 8,  name: 'Август',   discount: 20 },
-    { num: 9,  name: 'Сентябрь', discount: 20 },
-    { num: 10, name: 'Октябрь',  discount: 20 },
-    { num: 11, name: 'Ноябрь',   discount: 10 },
-    { num: 12, name: 'Декабрь',  discount: 0 }
-  ];
-  var PROMO = 'DIPLOMA2026';
-  var PROMO_DISCOUNT = 10;
-  var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxpMgh7uflqSwuhxEyxYWhNMShGx0IgTlmksWn2j-DQFUz9ZFr3M0GbMkb9GNwat3jK/exec';
+  var WORKS = DWCalc.WORKS; // из общего ядра calc-core.js
+  var MONTHS = DWCalc.MONTHS; // из общего ядра calc-core.js
+  var PROMO = DWCalc.PROMO_CODE;
+  var PROMO_DISCOUNT = DWCalc.PROMO_DISCOUNT;
+  var APPS_SCRIPT_URL = DWCalc.APPS_SCRIPT_URL;
   var serverPromos = null;
 
   var state = {
@@ -1031,17 +1013,9 @@ document.querySelectorAll('.services-item.is-expandable .services-item-head').fo
     monthRow: document.getElementById('mc-month-row')
   };
 
-  function fmt(n) {
-    return Math.round(n).toLocaleString('ru-RU').replace(/,/g, ' ');
-  }
-  function plural(n, forms) {
-    var a = Math.abs(n);
-    var m10 = a % 10, m100 = a % 100;
-    if (m100 >= 11 && m100 <= 14) return forms[2];
-    if (m10 === 1) return forms[0];
-    if (m10 >= 2 && m10 <= 4) return forms[1];
-    return forms[2];
-  }
+  // Хелперы вывода — из общего ядра calc-core.js
+  var fmt = DWCalc.formatPrice;
+  var plural = DWCalc.plural;
 
   function fillMonths() {
     var html = '';
@@ -1064,19 +1038,19 @@ document.querySelectorAll('.services-item.is-expandable .services-item-head').fo
     els.pagesVal.textContent = w.defaultPages;
     /* days slider — calibrated to complexity */
     var dMax;
-    if (w.unit === 'months') {
+    if (w.deadlineUnit === 'months') {
       dMax = Math.min(36, Math.max(6, Math.ceil(w.complexity / 30 * 3)));
     } else {
       dMax = Math.min(60, Math.max(14, Math.ceil(w.complexity * 3)));
     }
     els.days.min = 1;
     els.days.max = dMax;
-    var def = w.unit === 'months'
+    var def = w.deadlineUnit === 'months'
       ? Math.min(36, Math.max(2, Math.ceil(w.complexity / 30 * 1.6)))
       : Math.min(60, Math.max(7, Math.ceil(w.complexity * 2.5)));
     state.days = def;
     els.days.value = def;
-    var forms = w.unit === 'months' ? ['месяц', 'месяца', 'месяцев'] : ['день', 'дня', 'дней'];
+    var forms = w.deadlineUnit === 'months' ? ['месяц', 'месяца', 'месяцев'] : ['день', 'дня', 'дней'];
     els.daysVal.textContent = def;
     els.daysUnit.textContent = plural(def, forms);
     /* Сезонная скидка по месяцу не применяется к диссертациям — прячем поле */
@@ -1087,48 +1061,29 @@ document.querySelectorAll('.services-item.is-expandable .services-item-head').fo
   function calculate() {
     var w = WORKS.find(function (x) { return x.key === state.workKey; });
     if (!w) return;
-    var pages = Math.max(w.minPages, Math.min(w.maxPages, state.pages));
-    var r = pages / w.defaultPages;
-    var k = Math.sqrt(r);
-    var base = w.base * k;
-    var complexity = w.complexity * k;
+    var wp = DWCalc.workPrice(w, state.pages);
+    var base = wp.price;
+    var complexity = wp.complexity;
 
-    /* urgency */
-    var daysEff = w.unit === 'months' ? Math.max(1, state.days) * 30 : Math.max(1, state.days);
-    var ratio = complexity / daysEff;
-    var urgency = 0, urgencyLabel = '';
-    if (ratio >= 2)       { urgency = 100; urgencyLabel = 'форсированно'; }
-    else if (ratio >= 1.5) { urgency = 60;  urgencyLabel = 'интенсивно';  }
-    else if (ratio >= 1)   { urgency = 30;  urgencyLabel = 'ускоренно';   }
+    /* urgency — из общего ядра calc-core.js */
+    var daysEff = w.deadlineUnit === 'months' ? Math.max(1, state.days) * 30 : Math.max(1, state.days);
+    var u = DWCalc.urgency(complexity, daysEff);
+    var urgency = u.percent;
+    var urgencyLabel = u.label;
 
-    /* season — не применяется к диссертациям (кандидатская/докторская) */
-    var m = MONTHS.find(function (x) { return x.num === state.month; });
-    var seasonOff = state.workKey === 'phd' || state.workKey === 'doctor';
-    var season = seasonOff ? 0 : (m ? m.discount : 0);
+    /* season — из общего ядра calc-core.js (для диссертаций 0) */
+    var season = DWCalc.seasonDiscount(state.month, state.workKey);
 
-    /* Промокод: серверный список приоритетнее, иначе локальный DIPLOMA2026.
-       Значение > 100 трактуется как разовая скидка в ₽, ≤ 100 — как процент
-       (та же логика, что в полном калькуляторе). */
-    var promoUpper = state.promo.trim().toUpperCase();
-    var promoOk = false;
-    var promoRaw = 0;
-    if (promoUpper) {
-      if (serverPromos && Object.keys(serverPromos).length > 0) {
-        if (serverPromos[promoUpper] !== undefined) {
-          promoOk = true;
-          promoRaw = Number(serverPromos[promoUpper]) || 0;
-        }
-      } else if (promoUpper === PROMO) {
-        promoOk = true;
-        promoRaw = PROMO_DISCOUNT;
-      }
-    }
-    var promoIsAmount = promoRaw > 100;
-    var promoDisc = promoIsAmount ? 0 : promoRaw;
-    var promoAmount = promoIsAmount ? promoRaw : 0;
+    /* Промокод — из общего ядра calc-core.js */
+    var pr = DWCalc.resolvePromo(state.promo, serverPromos);
+    var promoOk = pr.ok;
+    var promoIsAmount = pr.isAmount;
+    var promoDisc = pr.discount;
+    var promoAmount = pr.amount;
 
-    var mod = urgency - season - promoDisc;
-    var finalPrice = Math.max(0, base * (1 + mod / 100) - promoAmount);
+    var pm = DWCalc.priceWithModifiers(base, urgency, season, promoDisc, promoAmount);
+    var mod = pm.modifier;
+    var finalPrice = pm.finalPrice;
 
     els.price.textContent = fmt(finalPrice) + ' ₽';
     var bits = [];
@@ -1153,7 +1108,7 @@ document.querySelectorAll('.services-item.is-expandable .services-item-head').fo
   els.days.addEventListener('input', function () {
     state.days = +els.days.value;
     var w = WORKS.find(function (x) { return x.key === state.workKey; });
-    var forms = w && w.unit === 'months' ? ['месяц', 'месяца', 'месяцев'] : ['день', 'дня', 'дней'];
+    var forms = w && w.deadlineUnit === 'months' ? ['месяц', 'месяца', 'месяцев'] : ['день', 'дня', 'дней'];
     els.daysVal.textContent = state.days;
     els.daysUnit.textContent = plural(state.days, forms);
     calculate();

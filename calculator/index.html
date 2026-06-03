@@ -1600,6 +1600,8 @@ html.embed-mode .app { padding-top: 4px; padding-bottom: 24px; }
 </head>
 <body>
 <div id="root"><div class="loading">Загрузка</div></div>
+<!-- Общее ядро калькуляторов (данные + формулы цены). Должно грузиться до app.js -->
+<script src="/calc-core.js"></script>
 <script src="app.js"></script>
 <script>
 /* Авто-ресайз iframe на лендинге: постим высоту контента родителю,
