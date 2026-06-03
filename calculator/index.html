@@ -902,6 +902,39 @@ input[type=range]:disabled::-moz-range-thumb { background: var(--ink-mute); bord
 .promo-status.success { color: var(--zone-good); font-weight: 700; }
 .promo-status.fail { color: var(--ink-mute); }
 
+/* Услуга «оригинальность / снижение ИИ» — переключатель режимов */
+.orig-modes {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.orig-mode {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 9px 8px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: center;
+  background: var(--paper);
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.orig-mode:hover { border-color: var(--red-light); color: var(--red); }
+.orig-mode.active { background: var(--red); border-color: var(--red); color: var(--paper); }
+.orig-note {
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--zone-good);
+  letter-spacing: 0.01em;
+}
+
 /* NEXT BUTTON */
 .next-wrap {
   text-align: center;

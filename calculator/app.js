@@ -101,13 +101,10 @@ const ADDITIONAL_WORKS = [{
   defaultPages: null
 }, {
   key: 'originality',
-  name: 'Повышение оригинальности',
-  base: 150,
-  complexity: 0.05,
-  defaultPages: 30,
-  minPages: 5,
-  maxPages: 200,
-  pricePerPage: true
+  name: 'Повышение оригинальности / снижение ИИ',
+  defaultPages: 60,
+  minPages: 10,
+  maxPages: 200
 }];
 const ARTICLES = [{
   key: 'rinc',
@@ -236,6 +233,43 @@ const MONTHS = [{
 const PROMO_CODE = 'DIPLOMA2026';
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxpMgh7uflqSwuhxEyxYWhNMShGx0IgTlmksWn2j-DQFUz9ZFr3M0GbMkb9GNwat3jK/exec';
 const PROMO_DISCOUNT = 10;
+
+// Конфиг услуги «оригинальность / снижение ИИ». Все числа правятся здесь.
+const ORIG_CONFIG = {
+  rate_ladder: [80, 120, 180, 240], // ставка ₽/стр по ступеням сложности (лёгкое → тяжёлое)
+  gap_base: 20,                     // делитель разрыва (только для повышения оригинальности)
+  ai_multiplier: 1.5,               // множитель для снижения ИИ
+  min_price: 3000,                  // нижний порог цены услуги
+  pages: { min: 10, max: 200, step: 5, default: 60 },
+  orig_target: { min: 50, max: 90, step: 1, default: 70 }, // «поднять до», %
+  ai_target: { min: 10, max: 40, step: 5, default: 25 }    // «снизить до», %
+};
+const ORIG_MODE_LABELS = {
+  orig: 'Повысить оригинальность',
+  ai: 'Снизить ИИ',
+  both: 'И то, и другое'
+};
+// Цена услуги по режиму и настройкам. Возвращает {price, achieved, mode, pages, target, current}.
+function computeOrig(settings) {
+  const cfg = ORIG_CONFIG;
+  const mode = settings.mode || 'orig';
+  const pages = Math.max(1, settings.pages || cfg.pages.default);
+  if (mode === 'orig') {
+    // Повышение оригинальности: выше цель = тяжелее, учитываем разрыв с текущим
+    const target = settings.targetUp != null ? settings.targetUp : cfg.orig_target.default;
+    const current = settings.current != null ? settings.current : 50;
+    const step = target < 60 ? 0 : target < 70 ? 1 : target < 80 ? 2 : 3;
+    const gap = target - current;
+    if (gap <= 0) return { achieved: true, price: 0, mode, pages, target, current };
+    const price = Math.max(cfg.rate_ladder[step] * (gap / cfg.gap_base) * pages, cfg.min_price);
+    return { achieved: false, price, mode, pages, target, current };
+  }
+  // 'ai' и 'both' считаются одинаково: ниже цель = тяжелее, разрыв не учитываем
+  const target = settings.targetAi != null ? settings.targetAi : cfg.ai_target.default;
+  const step = target >= 35 ? 0 : target >= 25 ? 1 : target >= 15 ? 2 : 3;
+  const price = Math.max(cfg.rate_ladder[step] * pages * cfg.ai_multiplier, cfg.min_price);
+  return { achieved: false, price, mode, pages, target };
+}
 const VK_LINK = 'https://vk.com/diplom_workshop';
 const TG_LINK = 'https://t.me/diplom_workshop_bot';
 // === Telegram Mini App ===
@@ -489,6 +523,16 @@ function App() {
       }
     }));
   };
+  // Частичное обновление настроек доп.услуги (режим/цель/текущий % для услуги оригинальность/ИИ)
+  const setAddSetting = (key, patch) => {
+    setAddWorks(prev => ({
+      ...prev,
+      [key]: {
+        ...prev[key],
+        ...patch
+      }
+    }));
+  };
   const toggleStat = key => {
     setStats(prev => {
       const next = {
@@ -543,6 +587,20 @@ function App() {
     }
     Object.entries(addWorks).forEach(([key, settings]) => {
       const w = ADDITIONAL_WORKS.find(x => x.key === key);
+      if (key === 'originality') {
+        // Услуга «оригинальность / снижение ИИ» — цена по ORIG_CONFIG, как обычная позиция
+        const o = computeOrig(settings);
+        if (!o.achieved) {
+          const nm = o.mode === 'orig' ? 'Повышение оригинальности до ' + o.target + '%' : o.mode === 'both' ? 'Оригинальность + снижение ИИ до ' + o.target + '%' : 'Снижение ИИ до ' + o.target + '%';
+          total += o.price;
+          complexity += o.pages * 0.05;
+          items.push({
+            name: nm + ' · ' + o.pages + ' стр.',
+            price: o.price
+          });
+        }
+        return;
+      }
       let pricePos,
         complexPos,
         label = w.name;
@@ -1041,6 +1099,144 @@ function App() {
       const enabled = !!addWorks[w.key];
       const settings = addWorks[w.key] || {};
       const pages = settings.pages || w.defaultPages || 0;
+      if (w.key === 'originality') {
+        const h = React.createElement;
+        const cfg = ORIG_CONFIG;
+        const oMode = settings.mode || 'orig';
+        const isOrig = oMode === 'orig';
+        const tgtCfg = isOrig ? cfg.orig_target : cfg.ai_target;
+        const oPages = Math.max(cfg.pages.min, Math.min(cfg.pages.max, settings.pages || cfg.pages.default));
+        const oTarget = isOrig ? settings.targetUp != null ? settings.targetUp : cfg.orig_target.default : settings.targetAi != null ? settings.targetAi : cfg.ai_target.default;
+        const oCurrent = settings.current != null ? settings.current : 50;
+        const res = computeOrig(settings);
+        const setTarget = v => setAddSetting('originality', isOrig ? {
+          targetUp: v
+        } : {
+          targetAi: v
+        });
+        return h("div", {
+          key: w.key,
+          className: "add-item"
+        }, h("div", {
+          className: "add-item-head"
+        }, h("label", {
+          className: "checkbox add-item-name"
+        }, h("input", {
+          type: "checkbox",
+          checked: enabled,
+          onChange: () => toggleAdd(w.key)
+        }), h("span", {
+          className: "checkbox-mark"
+        }), h("span", null, w.name)), h("span", {
+          className: "add-item-price"
+        }, res.achieved ? "—" : formatPrice(res.price) + " ₽")), h("div", {
+          className: "expand" + (enabled ? " open" : "")
+        }, h("div", {
+          className: "expand-inner"
+        }, h("div", {
+          className: "add-item-controls"
+        }, h("div", {
+          className: "orig-modes"
+        }, ['orig', 'ai', 'both'].map(m => h("button", {
+          key: m,
+          type: "button",
+          className: "orig-mode" + (oMode === m ? " active" : ""),
+          onClick: () => setAddSetting('originality', {
+            mode: m
+          })
+        }, ORIG_MODE_LABELS[m]))), h("div", {
+          className: "field-row"
+        }, h("span", {
+          className: "field-label"
+        }, "Объём"), h("span", {
+          className: "num-unit"
+        }, h("input", {
+          type: "number",
+          className: "num-input",
+          value: oPages,
+          min: cfg.pages.min,
+          max: cfg.pages.max,
+          step: cfg.pages.step,
+          onChange: e => {
+            const v = parseInt(e.target.value, 10);
+            if (!isNaN(v)) setAddSetting('originality', {
+              pages: v
+            });
+          }
+        }), h("span", {
+          className: "unit"
+        }, "стр."))), h("div", {
+          className: "range-wrap"
+        }, h("input", {
+          type: "range",
+          min: cfg.pages.min,
+          max: cfg.pages.max,
+          step: cfg.pages.step,
+          value: oPages,
+          onChange: e => setAddSetting('originality', {
+            pages: +e.target.value
+          })
+        })), h("div", {
+          className: "field-row",
+          style: {
+            marginTop: 18
+          }
+        }, h("span", {
+          className: "field-label"
+        }, isOrig ? "Поднять до" : "Снизить до"), h("span", {
+          className: "num-unit"
+        }, h("input", {
+          type: "number",
+          className: "num-input",
+          value: oTarget,
+          min: tgtCfg.min,
+          max: tgtCfg.max,
+          step: tgtCfg.step,
+          onChange: e => {
+            const v = parseInt(e.target.value, 10);
+            if (!isNaN(v)) setTarget(v);
+          }
+        }), h("span", {
+          className: "unit"
+        }, "%"))), h("div", {
+          className: "range-wrap"
+        }, h("input", {
+          type: "range",
+          min: tgtCfg.min,
+          max: tgtCfg.max,
+          step: tgtCfg.step,
+          value: oTarget,
+          onChange: e => setTarget(+e.target.value)
+        })), isOrig && h("div", {
+          className: "field-row",
+          style: {
+            marginTop: 18
+          }
+        }, h("span", {
+          className: "field-label"
+        }, "Текущая оригинальность"), h("span", {
+          className: "num-unit"
+        }, h("input", {
+          type: "number",
+          className: "num-input",
+          value: oCurrent,
+          min: 0,
+          max: 100,
+          step: 1,
+          onChange: e => {
+            const v = parseInt(e.target.value, 10);
+            if (!isNaN(v)) setAddSetting('originality', {
+              current: Math.max(0, Math.min(100, v))
+            });else if (e.target.value === '') setAddSetting('originality', {
+              current: 0
+            });
+          }
+        }), h("span", {
+          className: "unit"
+        }, "%"))), isOrig && res.achieved && h("div", {
+          className: "orig-note"
+        }, "Уже достигнуто — доработка не нужна")))));
+      }
       return /*#__PURE__*/React.createElement("div", {
         key: w.key,
         className: "add-item"
