@@ -1,0 +1,14 @@
+# Бинарные ассеты: не трогать переводы строк.
+# На Windows с core.autocrlf=true git иначе может «нормализовать» CRLF
+# и испортить шрифты/картинки. Эти правила это исключают.
+*.woff2 binary
+*.woff  binary
+*.ttf   binary
+*.otf   binary
+*.eot   binary
+*.ico   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
